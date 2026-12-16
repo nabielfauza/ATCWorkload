@@ -13,7 +13,7 @@
 -- * Catat (masuk/keluar/koreksi, tambah barang, opname, batas menipis):
 --     operator unit tsb; kalau unit belum punya operator, master/manager.
 -- * Atur operator                      : master/manager.
--- * Ubah catatan / hapus riwayat mutasi, hapus barang : master.
+-- * Ubah catatan / hapus riwayat mutasi : Ari Armadi. Hapus barang/lokasi : master.
 -- Angka stok hanya bisa diubah lewat fungsi di bawah, jadi setiap perubahan pasti tercatat.
 
 begin;
@@ -97,6 +97,13 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 
 -- sama dengan aturan lama: operator unit; kalau belum ada operator, master/manager
+-- Ari Armadi: satu-satunya yang boleh mengubah catatan / menghapus riwayat mutasi
+create or replace function public.workos_inv_is_history_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles
+                  where id = auth.uid() and active and id = '8dda4b83-bb80-4fdd-aa23-a4cfa76811ac'::uuid);
+$$;
+
 create or replace function public.workos_inv_can_record(p_unit text)
 returns boolean language sql stable security definer set search_path = public as $$
   select public.workos_inv_is_member() and (
@@ -468,10 +475,10 @@ create policy workos_inv_move_select on public.workos_inv_move for select to aut
 create policy workos_inv_opname_select on public.workos_inv_opname for select to authenticated using (public.workos_inv_is_member());
 create policy workos_inv_opname_item_select on public.workos_inv_opname_item for select to authenticated using (public.workos_inv_is_member());
 create policy workos_stock_unit_operators_select on public.workos_stock_unit_operators for select to authenticated using (public.workos_inv_is_member());
--- riwayat mutasi: master boleh mengubah catatan & menghapus baris (angka stok tidak ikut berubah)
+-- riwayat mutasi: hanya Ari Armadi boleh mengubah catatan & menghapus baris (angka stok tidak ikut berubah)
 create policy workos_inv_move_update on public.workos_inv_move for update to authenticated
-  using (public.workos_inv_is_master()) with check (public.workos_inv_is_master());
-create policy workos_inv_move_delete on public.workos_inv_move for delete to authenticated using (public.workos_inv_is_master());
+  using (public.workos_inv_is_history_admin()) with check (public.workos_inv_is_history_admin());
+create policy workos_inv_move_delete on public.workos_inv_move for delete to authenticated using (public.workos_inv_is_history_admin());
 
 revoke all on public.workos_inv_unit, public.workos_inv_stock, public.workos_inv_move, public.workos_inv_opname,
               public.workos_inv_opname_item, public.workos_stock_unit_operators, public.workos_inv_dashboard

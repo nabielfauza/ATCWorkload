@@ -1183,6 +1183,9 @@ let loading=false,again=false,loadedUnit=null;
 const unitInfo=()=>units.find(u=>u.unit===unit)||{low_limit:5};
 const canRecord=u=>stockCanRecord(operators[u||unit]?.operator_ids,userId);
 const isMaster=()=>PROFILE?.role==='master';
+// Ubah catatan & hapus riwayat mutasi: hanya Ari Armadi (sama dengan aturan di database).
+const STOCK_HISTORY_ADMIN='8dda4b83-bb80-4fdd-aa23-a4cfa76811ac';
+const isHistoryAdmin=()=>userId===STOCK_HISTORY_ADMIN;
 const draft=()=>opnames.find(o=>o.status==='draft');
 const groupBy=(rows,f)=>{const m=new Map();for(const r of rows){const k=f(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return m};
 const itemsOf=()=>[...groupBy(stock,s=>s.name.toLowerCase()).values()].map(rows=>({name:rows[0].name,category:rows[0].category,rows,total:rows.reduce((a,r)=>a+r.qty,0),sort:Math.min(...rows.map(r=>r.sort))}));
@@ -1305,7 +1308,7 @@ function movesHTML(){
     const d=m.qty_before==null?null:m.qty_after-m.qty_before;
     return '<tr><td>'+fmtDate(m.move_date)+'<div class="muted hide-sm">'+fmtTime(m.changed_at)+'</div></td><td>'+esc(m.name)+'<div class="muted">'+esc(m.location)+'</div></td><td><span class="pill '+m.kind+'">'+KIND[m.kind]+'</span></td>'+
       '<td class="num">'+(d==null?nf(m.qty_after):signed(d)+'<div class="muted">'+nf(m.qty_before)+' → '+nf(m.qty_after)+'</div>')+'</td><td class="hide-sm">'+esc(m.note||'')+(m.edited_at?' <span class="muted">(diubah)</span>':'')+'</td><td class="hide-sm">'+esc(m.changed_by_name||'-')+'</td>'+
-      '<td class="act">'+(isMaster()?'<button class="link" data-act="note" data-id="'+m.id+'">Ubah catatan</button><button class="link danger" data-act="delmove" data-id="'+m.id+'">Hapus</button>':'')+'</td></tr>';
+      '<td class="act">'+(isHistoryAdmin()?'<button class="link" data-act="note" data-id="'+m.id+'">Ubah catatan</button><button class="link danger" data-act="delmove" data-id="'+m.id+'">Hapus</button>':'')+'</td></tr>';
   }).join('');
   return '<div class="stats"><div class="stat"><b class="up">'+nf(inQty)+'</b><span>unit masuk (termasuk barang baru)</span></div><div class="stat"><b class="down">'+nf(outQty)+'</b><span>unit keluar</span></div><div class="stat"><b>'+nf(list.length)+'</b><span>catatan mutasi</span></div></div>'+
     '<section class="card"><div class="spread"><h2>Riwayat mutasi</h2><div class="row">'+(canRecord()?'<button class="btn in" data-act="in">+ Barang masuk</button><button class="btn out" data-act="out">− Barang keluar</button>':'')+'<button class="btn" data-act="csv-moves">Unduh CSV</button></div></div>'+
@@ -1313,7 +1316,7 @@ function movesHTML(){
     '<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Barang / lokasi</th><th>Jenis</th><th class="num">Jumlah</th><th class="hide-sm">Catatan</th><th class="hide-sm">Oleh</th><th></th></tr></thead><tbody>'+
     (rows||'<tr><td colspan="7" class="empty-state">Belum ada mutasi.</td></tr>')+'</tbody></table></div>'+
     (list.length>400?'<p class="muted">Menampilkan 400 dari '+nf(list.length)+'. Unduh CSV untuk semuanya.</p>':'')+
-    '<p class="muted">'+(isMaster()?'Mengubah atau menghapus riwayat tidak mengubah angka stok.':'Hanya master yang bisa mengubah atau menghapus riwayat.')+'</p></section>';
+    '<p class="muted">'+(isHistoryAdmin()?'Mengubah atau menghapus riwayat tidak mengubah angka stok.':'Hanya Ari Armadi yang bisa mengubah atau menghapus riwayat.')+'</p></section>';
 }
 
 // ---------------------------------------------------------------- tab Stok opname
@@ -1441,7 +1444,7 @@ function limitDialog(){
 function noteDialog(id){
   const m=moves.find(x=>x.id===id);
   dialog('Ubah catatan mutasi','<form id="nt"><p>'+esc(m.name)+' · '+esc(m.location)+'<br><span class="muted">'+fmtDate(m.move_date)+' · '+KIND[m.kind]+'</span></p><label class="field">Catatan<input id="ntVal" value="'+esc(m.note||'')+'"></label><p class="err" role="alert"></p><div class="end"><button type="button" class="btn" data-close>Batal</button><button type="submit" class="btn primary">Simpan</button></div></form>');
-  $('#nt').onsubmit=e=>{e.preventDefault();submitWith(e.target,async()=>{const {data,error}=await sb.from('workos_inv_move').update({note:$('#ntVal').value.trim()||null}).eq('id',id).select('id');if(error)throw error;if(!data.length)throw Error('Hanya master yang bisa mengubah riwayat')})};
+  $('#nt').onsubmit=e=>{e.preventDefault();submitWith(e.target,async()=>{const {data,error}=await sb.from('workos_inv_move').update({note:$('#ntVal').value.trim()||null}).eq('id',id).select('id');if(error)throw error;if(!data.length)throw Error('Hanya Ari Armadi yang bisa mengubah riwayat')})};
 }
 async function operatorDialog(target){
   if(!isManager())return;
@@ -1499,7 +1502,7 @@ root.addEventListener('click',async e=>{
     case 'limit':return limitDialog();
     case 'note':return noteDialog(id);
     case 'del':{const s=stock.find(x=>x.id===id);if(confirm('Hapus '+s.name+' di '+s.location+' (stok '+s.qty+')?\nRiwayat mutasinya tetap tersimpan.'))await run(()=>call('workos_inv_delete',{p_stock_id:id}),'Lokasi dihapus');return}
-    case 'delmove':if(confirm('Hapus catatan mutasi ini?\nAngka stok tidak berubah.'))await run(async()=>{const {data,error}=await sb.from('workos_inv_move').delete().eq('id',id).select('id');if(error)throw error;if(!data.length)throw Error('Hanya master yang bisa menghapus riwayat')},'Catatan mutasi dihapus');return;
+    case 'delmove':if(confirm('Hapus catatan mutasi ini?\nAngka stok tidak berubah.'))await run(async()=>{const {data,error}=await sb.from('workos_inv_move').delete().eq('id',id).select('id');if(error)throw error;if(!data.length)throw Error('Hanya Ari Armadi yang bisa menghapus riwayat')},'Catatan mutasi dihapus');return;
     case 'op-start':{const ok=await run(()=>call('workos_inv_opname_start',{p_unit:unit,p_note:$('#opNote')?.value.trim()||null}),'Opname dimulai. Silakan mulai menghitung.');return}
     case 'op-cancel':{const o=draft();if(o&&confirm('Batalkan stok opname ini?\nSemua hasil hitungan di opname ini dibuang. Stok tidak berubah.'))await run(()=>call('workos_inv_opname_cancel',{p_opname_id:o.id}),'Opname dibatalkan');return}
     case 'op-finish':root.activeElement?.blur?.();await new Promise(r=>setTimeout(r,80));await load();return finishDialog();
