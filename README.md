@@ -1,6 +1,6 @@
 # Stok Fluenzy
 
-Halaman stok Fluenzy per lokasi + stok opname (`index.html`), tersambung ke Supabase WorkOS.
+Halaman stok Fluenzy lama (`fluenzy-lama/index.html`, sudah digantikan Stok & Opname di WorkOS `workos/`), tersambung ke Supabase WorkOS.
 Dua tab:
 
 - **Stok**: angka stok per barang & lokasi, untuk perubahan harian (barang masuk/keluar).
