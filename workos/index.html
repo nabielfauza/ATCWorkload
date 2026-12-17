@@ -2411,6 +2411,7 @@ class WorkOSJoint extends HTMLElement {
     if (btn.hasAttribute('data-close')) this.dialog.close();
     if (btn.dataset.action) this.openEditor(btn.dataset.action, btn.dataset.id);
     if (btn.hasAttribute('data-retry')) this.refresh();
+    if (btn.dataset.delproject && confirm('Hapus project "' + btn.dataset.name + '" beserta semua task dan anggotanya? Ini tidak bisa dibatalkan.')) this.taskOp(sb.rpc('workos_joint_delete', {task: btn.dataset.delproject}));
     if (btn.dataset.del && confirm('Hapus task ini?')) this.taskOp(sb.from('workos_project_tasks').delete().eq('id', btn.dataset.del));
   }
 
@@ -2489,7 +2490,7 @@ class WorkOSJoint extends HTMLElement {
         '<select name="who" aria-label="Penanggung jawab"><option value="">Siapa saja</option>' + who.map(m => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('') + '</select>' +
         '<button type="submit" class="btn primary">Tambah</button></form>' +
         '<p><small>Anggota: ' + esc(t.members.map(m => m.name + (m.part ? ' (' + m.part + ')' : '')).join(', ') || '-') + '</small></p>' +
-        (t.pic === this.owner ? '<button type="button" data-action="add" data-id="' + esc(t.id) + '">Tugaskan anggota</button>' : '') + '</article>';
+        (t.pic === this.owner ? '<button type="button" data-action="add" data-id="' + esc(t.id) + '">Tugaskan anggota</button> <button type="button" data-delproject="' + esc(t.id) + '" data-name="' + esc(t.title) + '" style="color:#a82029">Hapus project</button>' : '') + '</article>';
     }).join('') || '<div class="card wj-card">' + (this.picView ? 'Belum ada project yang kamu pimpin.' : 'Belum ada project yang melibatkanmu.') + '</div>';
   }
 

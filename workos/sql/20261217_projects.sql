@@ -45,3 +45,19 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   where actor.id=j.pic_id or exists (
     select 1 from public.workos_joint_members m where m.task_id=j.id and m.member_id=actor.id)
 $$;
+
+-- hapus project: hanya PIC-nya. Task ikut terhapus (cascade), anggota dihapus manual.
+create or replace function public.workos_joint_delete(task uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.profiles p where p.id = auth.uid() and p.active) then
+    raise exception 'Akun tidak aktif.';
+  end if;
+  if not exists (select 1 from public.workos_joint_tasks t where t.id = task and t.pic_id = auth.uid()) then
+    raise exception 'Hanya PIC project ini yang dapat menghapusnya.';
+  end if;
+  delete from public.workos_joint_members where task_id = task;
+  delete from public.workos_joint_tasks where id = task;
+end $$;
+revoke all on function public.workos_joint_delete(uuid) from public, anon;
+grant execute on function public.workos_joint_delete(uuid) to authenticated;
