@@ -38,3 +38,8 @@ Dua tab:
 Coba tanpa Supabase: buka `index.html?demo` (data hanya tersimpan di browser).
 
 `supabase/migrations/20261214_fluenzy_stock.sql` adalah versi lama, disimpan sebagai arsip; jangan dijalankan lagi.
+
+## Projects (menggantikan Joint Tasks di WorkOS)
+
+Menu **Projects** di `workos/index.html`: tiap project punya anggota dan daftar task. PIC dan semua anggota bisa menambah, menyelesaikan, dan menghapus task; progres = task selesai / total.
+SQL: `workos/sql/20261217_projects.sql` (menyusul `supabase/migrations/20261217_projects.sql`, sudah dijalankan).

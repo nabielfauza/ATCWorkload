@@ -441,6 +441,8 @@ workos-joint progress {width:clamp(5rem,14vw,10rem);height:.65rem;accent-color:v
 workos-joint .wj-dialog {border:0;border-radius:.75rem;padding:1.4rem;width:min(32rem,94vw);max-height:85vh;color:inherit}
 workos-joint .wj-dialog::backdrop {background:#19233280}
 workos-joint .wj-dialog label,workos-joint fieldset {display:grid;gap:.25rem;margin-bottom:.7rem}
+workos-joint .wj-addtask {display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}
+workos-joint .wj-addtask input {flex:1;min-width:10rem}
 workos-joint .wj-person {margin-bottom:.65rem}
 workos-joint .wj-person label {display:block;margin-bottom:.15rem}
 workos-joint .wj-person input[type=text],workos-joint select {width:100%}
@@ -1805,7 +1807,7 @@ function tablerSidebar() {
   const manager = isManager();
   const views = [
     ...(manager ? [['overview','Overview','layout-dashboard'],['allwork','All Work','list-check']] : [['mywork','My Work','list-check']]),
-    ['jointwork','Joint Tasks','users'],['picwork','Monitoring PIC','chart-pie'],
+    ['jointwork','Projects','users'],['picwork','Monitoring PIC','chart-pie'],
     ['calendar','Calendar','calendar'],
     ...(manager ? [['team','Team','users']] : [['jobdesc','Job Description','file-description']]),
     ['archive','Archive','archive'],['messages','Messages','message-circle'],
@@ -2253,8 +2255,8 @@ async function importJSONFile(event){
 
 function render(){if(!PROFILE)return;renderNav();renderNotifications();const messagingView=['messages','library','time','stock','invoice','jointwork','picwork','hlccrm'].includes(state.view);document.getElementById('eventBtn').style.display=isManager()&&!messagingView?'inline-block':'none';document.getElementById('importBtn').style.display=isManager()&&!messagingView?'inline-block':'none';document.querySelector('.actions .btn.primary').style.display=messagingView?'none':'inline-block';document.querySelector('.actions .btn:not(.primary):not(.event):not(#importBtn)').style.display=messagingView?'none':'inline-block';const c=document.getElementById('content');c.classList.toggle('tb-stop',!['overview','allwork','mywork'].includes(state.view));let title='',sub='';if(state.view==='jointwork'||state.view==='picwork'){
   const pic=state.view==='picwork';
-  title=pic?'Monitoring PIC':'Joint Tasks';
-  sub=pic?'Tugas yang kamu pimpin dan progres tiap anggota.':'Tugas bersama yang menjadi bagianmu.';
+  title=pic?'Monitoring PIC':'Projects';
+  sub=pic?'Project yang kamu pimpin dan progres task-nya.':'Project yang melibatkanmu. Semua anggota bisa menambah dan menyelesaikan task.';
   const joint=c.firstElementChild;
   if(joint?.localName!=='workos-joint'||joint.picView!==pic||joint.owner!==PROFILE.id)c.replaceChildren(document.createElement('workos-joint'));
 }else if(state.view==='hlccrm'){
@@ -2376,8 +2378,8 @@ window.addEventListener('unhandledrejection',event=>{
   if(PROFILE && document.getElementById('toast')) toast('Action could not be completed. Check connection or permission.');
 });
 
-function jointAverage(parts) {
-  return parts.length ? Math.round(parts.reduce((sum, part) => sum + part.progress, 0) / parts.length) : 0;
+function jointAverage(tasks) {
+  return tasks.length ? Math.round(tasks.filter(t => t.done).length / tasks.length * 100) : 0;
 }
 
 class WorkOSJoint extends HTMLElement {
@@ -2390,6 +2392,8 @@ class WorkOSJoint extends HTMLElement {
     this.form = this.querySelector('form');
     this.status = this.querySelector('.wj-status');
     this.addEventListener('click', this);
+    this.addEventListener('change', e => this.taskChange(e));
+    this.addEventListener('submit', e => this.taskAdd(e));
     this.form.onsubmit = e => { e.preventDefault(); this.save(); };
     this.refresh();
     this.timer = setInterval(() => { if (!document.hidden) this.refresh(); }, 10000);
@@ -2407,6 +2411,35 @@ class WorkOSJoint extends HTMLElement {
     if (btn.hasAttribute('data-close')) this.dialog.close();
     if (btn.dataset.action) this.openEditor(btn.dataset.action, btn.dataset.id);
     if (btn.hasAttribute('data-retry')) this.refresh();
+    if (btn.dataset.del && confirm('Hapus task ini?')) this.taskOp(sb.from('workos_project_tasks').delete().eq('id', btn.dataset.del));
+  }
+
+  async taskOp(query) {
+    try {
+      const {error} = await query;
+      if (error) throw error;
+      this.signature = null;
+      await this.refresh();
+    } catch (err) {
+      toast(err.message || 'Gagal menyimpan task');
+      this.signature = null;
+      this.refresh();
+    }
+  }
+
+  taskChange(event) {
+    const box = event.target;
+    if (box.matches('[data-done]')) this.taskOp(sb.from('workos_project_tasks').update({done: box.checked}).eq('id', box.dataset.done));
+  }
+
+  taskAdd(event) {
+    const form = event.target.closest('form[data-add-task]');
+    if (!form) return;
+    event.preventDefault();
+    const title = form.elements.title.value.trim();
+    if (!title) return;
+    form.elements.title.value = '';
+    this.taskOp(sb.from('workos_project_tasks').insert({project_id: form.dataset.addTask, title, assigned_to: form.elements.who.value || null}));
   }
 
   async refresh() {
@@ -2418,7 +2451,8 @@ class WorkOSJoint extends HTMLElement {
       this.rows = data || [];
       const rows = this.rows.filter(t => this.picView ? t.pic === this.owner : t.members.some(m => m.id === this.owner));
       const signature = JSON.stringify(rows);
-      if (signature !== this.signature) {
+      const typing = document.activeElement?.closest?.('form[data-add-task]') && document.activeElement.value;
+      if (signature !== this.signature && !typing) {
         this.draw(rows);
         this.signature = signature;
       }
@@ -2434,20 +2468,29 @@ class WorkOSJoint extends HTMLElement {
   }
 
   draw(rows) {
-    const parts = rows.flatMap(t => t.members);
-    const summary = this.picView && parts.length
-      ? '<div class="wj-summary"><strong>Progres tugas yang saya pimpin</strong>' + this.bar(jointAverage(parts),'Progres keseluruhan PIC') +
-        '<small>' + parts.filter(m=>m.progress===100).length + ' dari ' + parts.length + ' bagian selesai</small></div>' : '';
-    this.querySelector('.wj-top').innerHTML = summary + '<button type="button" class="btn primary" data-action="create">Buat joint task</button>';
+    const tasks = rows.flatMap(t => t.tasks || []);
+    const summary = this.picView && tasks.length
+      ? '<div class="wj-summary"><strong>Progres project yang saya pimpin</strong>' + this.bar(jointAverage(tasks),'Progres keseluruhan PIC') +
+        '<small>' + tasks.filter(x=>x.done).length + ' dari ' + tasks.length + ' task selesai</small></div>' : '';
+    this.querySelector('.wj-top').innerHTML = summary + '<button type="button" class="btn primary" data-action="create">Buat project</button>';
     this.querySelector('.wj-list').innerHTML = rows.map(t => {
-      const members = t.members.map(m =>
-        '<li><div><strong>' + esc(m.name) + '</strong>' + (m.part ? '<small>' + esc(m.part) + '</small>' : '') + '</div>' +
-        this.bar(m.progress,'Progres ' + m.name) + (m.id === this.owner ? '<button type="button" data-action="progress" data-id="' + esc(t.id) + '">Ubah progres saya</button>' : '') + '</li>'
-      ).join('');
+      const list = t.tasks || [], done = list.filter(x => x.done).length;
+      const who = [{id:t.pic, name:t.pic_name}, ...t.members.filter(m => m.id !== t.pic)];
+      const items = list.map(k =>
+        '<li><label><input type="checkbox" data-done="' + esc(k.id) + '"' + (k.done ? ' checked' : '') + '> <span' + (k.done ? ' style="text-decoration:line-through;opacity:.6"' : '') + '>' + esc(k.title) + '</span></label>' +
+        '<small>' + (k.assigned_name ? esc(k.assigned_name) : '') + (k.done && k.done_by_name ? (k.assigned_name ? ' · ' : '') + 'selesai oleh ' + esc(k.done_by_name) : '') + '</small>' +
+        '<button type="button" data-del="' + esc(k.id) + '">Hapus</button></li>'
+      ).join('') || '<li><small>Belum ada task. Tambahkan di bawah.</small></li>';
       return '<article class="card wj-card"><h3>' + esc(t.title) + '</h3><p>' + esc(orgById(t.org)?.name || '') + ' · PIC ' + esc(t.pic_name) + '</p>' +
-        '<div class="wj-total"><strong>Progres bersama</strong>' + this.bar(jointAverage(t.members),'Progres bersama') + '</div>' +
-        '<ul>' + members + '</ul>' + (this.picView ? '<button type="button" data-action="add" data-id="' + esc(t.id) + '">Tugaskan anggota</button>' : '') + '</article>';
-    }).join('') || '<div class="card wj-card">' + (this.picView ? 'Belum ada tugas yang kamu pimpin.' : 'Belum ada joint task yang ditugaskan kepadamu.') + '</div>';
+        '<div class="wj-total"><strong>Progres</strong>' + this.bar(jointAverage(list),'Progres ' + t.title) +
+        '<small>' + done + ' selesai · ' + (list.length - done) + ' belum · ' + list.length + ' task</small></div>' +
+        '<ul>' + items + '</ul>' +
+        '<form data-add-task="' + esc(t.id) + '" class="wj-addtask"><input name="title" maxlength="300" placeholder="Tambah task baru…" aria-label="Task baru" required>' +
+        '<select name="who" aria-label="Penanggung jawab"><option value="">Siapa saja</option>' + who.map(m => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('') + '</select>' +
+        '<button type="submit" class="btn primary">Tambah</button></form>' +
+        '<p><small>Anggota: ' + esc(t.members.map(m => m.name + (m.part ? ' (' + m.part + ')' : '')).join(', ') || '-') + '</small></p>' +
+        (t.pic === this.owner ? '<button type="button" data-action="add" data-id="' + esc(t.id) + '">Tugaskan anggota</button>' : '') + '</article>';
+    }).join('') || '<div class="card wj-card">' + (this.picView ? 'Belum ada project yang kamu pimpin.' : 'Belum ada project yang melibatkanmu.') + '</div>';
   }
 
   openEditor(mode, id) {
@@ -2457,14 +2500,14 @@ class WorkOSJoint extends HTMLElement {
     const fields = this.querySelector('.wj-fields');
     this.form.querySelector('[role=alert]').textContent = '';
     this.form.querySelector('[type=submit]').disabled = false;
-    this.form.querySelector('h3').textContent = {create:'Buat joint task',add:'Tugaskan anggota',progress:'Ubah progres saya'}[mode];
+    this.form.querySelector('h3').textContent = {create:'Buat project',add:'Tugaskan anggota',progress:'Ubah progres saya'}[mode];
     if (mode === 'progress') {
       fields.innerHTML = '<label>Progres bagian saya (%)<input name="value" type="number" min="0" max="100" step="1" required></label>';
       this.form.elements.value.value = t.members.find(m=>m.id === this.owner).progress;
     } else {
       const orgs = isManager() ? ORGS : availableOrgsForUser(this.owner);
       fields.innerHTML = (mode === 'create' ?
-        '<label>Nama tugas<input name="title" required maxlength="200"></label><label>Organisasi<select name="org" required>' +
+        '<label>Nama project<input name="title" required maxlength="200"></label><label>Organisasi<select name="org" required>' +
         orgs.map(o => '<option value="' + esc(o.id) + '">' + esc(o.name) + '</option>').join('') +
         '</select></label><label>PIC<select name="pic" required></select></label>' : '') +
         '<fieldset><legend>Anggota dan bagian tugas</legend><div class="wj-roster"></div></fieldset>';
