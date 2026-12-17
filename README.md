@@ -26,3 +26,8 @@ Selama anon key kosong, halaman berjalan dalam mode contoh (data hanya di browse
 | Flashcard Fluenzy | Jombang | 189 |
 | Flashcard Fluenzy | HLC | 10 |
 | Flashcard Fluenzy | Cacat | 1 |
+
+## Projects (pengganti Joint Task)
+
+`projects.html` — project dengan anggota dan daftar task. Semua anggota project bisa menambah/menyelesaikan/menghapus task dan menambah anggota; progres = task selesai / total (terlihat di daftar dan di dalam project).
+Pasang: jalankan `supabase/migrations/20261217_projects.sql` di SQL Editor (memakai ulang tabel `workos_joint_tasks` dan `workos_joint_members`, menambah `workos_project_tasks`).

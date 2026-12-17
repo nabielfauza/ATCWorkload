@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --ok:#047857; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  h1 { font-size:18px; margin:0; } h2 { font-size:16px; margin:0 0 10px; }
+  main { max-width:960px; margin:0 auto; padding:20px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .muted { color:var(--muted); font-size:13px; }
+  input, select, button, textarea { font:inherit; }
+  input, select, textarea { padding:5px 8px; border:1px solid var(--line); border-radius:6px; }
+  button { padding:5px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { color:var(--bad); } button.link { border:0; background:none; color:var(--accent); padding:0; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .proj { cursor:pointer; } .proj:hover { border-color:var(--accent); }
+  .bar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin:8px 0 4px; }
+  .bar > i { display:block; height:100%; background:var(--accent); } .bar.full > i { background:var(--ok); }
+  .stats { display:flex; gap:16px; flex-wrap:wrap; } .stats b { font-size:20px; display:block; }
+  .task { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .task.done .t { text-decoration:line-through; color:var(--muted); }
+  .task .t { flex:1; } .task input[type=checkbox] { width:18px; height:18px; }
+  .pill { font-size:12px; padding:1px 8px; border-radius:99px; background:#eef2ff; color:#3730a3; }
+  .hidden { display:none !important; }
+  #login { max-width:360px; margin:60px auto; } #login input { width:100%; margin-bottom:8px; }
+  #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 14px; border-radius:8px; font-size:14px; }
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header>
+  <h1 id="title">Projects</h1>
+  <div class="row"><span id="who" class="muted"></span><button id="logout" class="hidden">Keluar</button></div>
+</header>
+
+<div id="login" class="card hidden">
+  <h2>Masuk dengan akun WorkOS</h2>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="loginBtn" class="primary">Masuk</button>
+  <p id="loginErr" class="muted"></p>
+</div>
+
+<main id="list" class="hidden">
+  <section class="card">
+    <h2>Project baru</h2>
+    <div class="row">
+      <input id="pName" placeholder="Nama project" style="flex:1;min-width:200px">
+      <input id="pDesc" placeholder="Deskripsi (opsional)" style="flex:2;min-width:200px">
+      <button id="pAdd" class="primary">Buat</button>
+    </div>
+    <p class="muted">Kamu otomatis jadi anggota dan PIC. Anggota lain bisa ditambah di dalam project.</p>
+  </section>
+  <div id="cards" class="grid"></div>
+</main>
+
+<main id="detail" class="hidden">
+  <div><button id="back" class="link">← Semua project</button></div>
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="dName" style="margin:0"></h2>
+      <span id="dStatus"></span>
+    </div>
+    <p id="dDesc" class="muted"></p>
+    <div class="stats">
+      <div><b id="sDone">0</b><span class="muted">selesai</span></div>
+      <div><b id="sOpen">0</b><span class="muted">belum</span></div>
+      <div><b id="sTotal">0</b><span class="muted">total</span></div>
+      <div><b id="sPct">0%</b><span class="muted">progres</span></div>
+    </div>
+    <div class="bar" id="dBar"><i></i></div>
+  </section>
+
+  <section class="card">
+    <h2>Task</h2>
+    <div class="row" style="margin-bottom:8px">
+      <input id="tTitle" placeholder="Tambah task baru…" style="flex:1;min-width:200px">
+      <select id="tAssign"></select>
+      <button id="tAdd" class="primary">Tambah</button>
+    </div>
+    <div class="row muted" style="margin-bottom:4px">
+      Tampilkan:
+      <select id="tFilter"><option value="all">Semua</option><option value="open">Belum selesai</option><option value="done">Selesai</option></select>
+    </div>
+    <div id="tasks"></div>
+  </section>
+
+  <section class="card">
+    <h2>Anggota <span id="mCount" class="pill"></span></h2>
+    <div id="members"></div>
+    <div class="row" style="margin-top:10px">
+      <select id="mPick"></select><button id="mAdd">Tambah anggota</button>
+    </div>
+  </section>
+</main>
+<div id="toast" class="hidden"></div>
+
+<script type="module">
+const cfg = window.FLUENZY_CONFIG || {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add("hidden"), 2500); }
+
+if (!cfg.supabaseAnonKey) { document.body.innerHTML = "<p style='padding:20px'>Isi supabaseAnonKey di config.js dulu.</p>"; throw new Error("no key"); }
+const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+const sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+let me = null, orgId = null, projects = [], members = [], tasks = [], people = new Map(), openId = null;
+const name = (id) => people.get(id)?.full_name || people.get(id)?.email || "?";
+const stat = (pid) => { const t = tasks.filter((x) => x.project_id === pid); const d = t.filter((x) => x.done).length; return { total:t.length, done:d, open:t.length - d, pct:t.length ? Math.round(d / t.length * 100) : 0 }; };
+const must = (r) => { if (r.error) throw r.error; return r.data; };
+
+async function load() {
+  try {
+    const [p, m, t, pr] = await Promise.all([
+      sb.from("workos_joint_tasks").select("*").order("created_at", { ascending:false }),
+      sb.from("workos_joint_members").select("task_id,member_id"),
+      sb.from("workos_project_tasks").select("*").order("created_at"),
+      sb.from("profiles").select("id,full_name,email").eq("active", true).order("full_name"),
+    ]);
+    projects = must(p); members = must(m); tasks = must(t);
+    people = new Map(must(pr).map((x) => [x.id, x]));
+    render();
+  } catch (e) { toast("Gagal memuat: " + e.message); }
+}
+
+function render() {
+  if (openId && !projects.find((p) => p.id === openId)) openId = null;
+  $("list").classList.toggle("hidden", !!openId); $("detail").classList.toggle("hidden", !openId);
+  openId ? renderDetail() : renderList();
+}
+
+function renderList() {
+  $("title").textContent = "Projects";
+  $("cards").innerHTML = projects.map((p) => {
+    const s = stat(p.id), n = members.filter((m) => m.task_id === p.id).length;
+    return `<div class="card proj" data-id="${p.id}"><b>${esc(p.title)}</b>
+      <div class="bar ${s.total && s.pct === 100 ? "full" : ""}"><i style="width:${s.pct}%"></i></div>
+      <div class="muted">${s.done} selesai · ${s.open} belum · ${s.pct}%</div>
+      <div class="muted">${n} anggota · PIC ${esc(name(p.pic_id))}</div></div>`;
+  }).join("") || `<p class="muted">Belum ada project.</p>`;
+}
+
+function renderDetail() {
+  const p = projects.find((x) => x.id === openId), s = stat(p.id);
+  const mem = members.filter((m) => m.task_id === p.id).map((m) => m.member_id);
+  $("dName").textContent = p.title; $("dDesc").textContent = p.description || "";
+  $("dStatus").innerHTML = `<button id="toggleStatus">${p.status === "done" ? "Buka lagi project" : "Tandai project selesai"}</button>`;
+  $("sDone").textContent = s.done; $("sOpen").textContent = s.open; $("sTotal").textContent = s.total; $("sPct").textContent = s.pct + "%";
+  $("dBar").className = "bar" + (s.total && s.pct === 100 ? " full" : ""); $("dBar").firstElementChild.style.width = s.pct + "%";
+
+  const sel = $("tAssign").value;
+  $("tAssign").innerHTML = `<option value="">Tanpa penanggung jawab</option>` + mem.map((id) => `<option value="${id}">${esc(name(id))}</option>`).join("");
+  $("tAssign").value = sel;
+  const f = $("tFilter").value;
+  $("tasks").innerHTML = tasks.filter((t) => t.project_id === p.id && (f === "all" || (f === "done") === t.done)).map((t) => `
+    <div class="task ${t.done ? "done" : ""}" data-id="${t.id}">
+      <input type="checkbox" ${t.done ? "checked" : ""}>
+      <span class="t">${esc(t.title)}${t.assigned_to ? ` <span class="pill">${esc(name(t.assigned_to))}</span>` : ""}
+        ${t.done && t.done_by ? `<span class="muted"> · selesai oleh ${esc(name(t.done_by))}</span>` : ""}</span>
+      <button class="del danger">Hapus</button></div>`).join("") || `<p class="muted">Tidak ada task.</p>`;
+
+  $("mCount").textContent = mem.length;
+  $("members").innerHTML = mem.map((id) => `<div class="task" data-id="${id}"><span class="t">${esc(name(id))}${id === p.pic_id ? ` <span class="pill">PIC</span>` : ""}</span>
+    ${id === p.pic_id ? "" : `<button class="rm danger">Keluarkan</button>`}</div>`).join("");
+  $("mPick").innerHTML = [...people.values()].filter((x) => !mem.includes(x.id)).map((x) => `<option value="${x.id}">${esc(x.full_name || x.email)}</option>`).join("");
+}
+
+const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); await load(); } catch (e) { toast("Gagal: " + e.message); } };
+
+$("cards").addEventListener("click", (e) => { const c = e.target.closest(".proj"); if (c) { openId = c.dataset.id; render(); } });
+$("back").addEventListener("click", () => { openId = null; render(); });
+$("tFilter").addEventListener("change", render);
+$("pAdd").addEventListener("click", () => {
+  const title = $("pName").value.trim(); if (!title) return toast("Isi nama project");
+  run(async () => {
+    const row = must(await sb.from("workos_joint_tasks").insert({ title, description:$("pDesc").value.trim() || null, organization_id:orgId, pic_id:me.id, created_by:me.id }).select().single());
+    $("pName").value = ""; $("pDesc").value = ""; openId = row.id;
+  }, "Project dibuat");
+});
+$("tAdd").addEventListener("click", () => {
+  const title = $("tTitle").value.trim(); if (!title) return;
+  run(async () => { must(await sb.from("workos_project_tasks").insert({ project_id:openId, title, assigned_to:$("tAssign").value || null })); $("tTitle").value = ""; });
+});
+$("tTitle").addEventListener("keydown", (e) => { if (e.key === "Enter") $("tAdd").click(); });
+$("tasks").addEventListener("click", (e) => {
+  const id = e.target.closest(".task")?.dataset.id; if (!id) return;
+  if (e.target.matches("input[type=checkbox]")) run(async () => must(await sb.from("workos_project_tasks").update({ done:e.target.checked }).eq("id", id)));
+  if (e.target.classList.contains("del") && confirm("Hapus task ini?")) run(async () => must(await sb.from("workos_project_tasks").delete().eq("id", id)));
+});
+$("mAdd").addEventListener("click", () => {
+  const id = $("mPick").value; if (!id) return;
+  run(async () => must(await sb.from("workos_joint_members").insert({ task_id:openId, member_id:id, responsibility:"", progress:0 })), "Anggota ditambah");
+});
+$("members").addEventListener("click", (e) => {
+  const id = e.target.closest(".task")?.dataset.id;
+  if (id && e.target.classList.contains("rm") && confirm(`Keluarkan ${name(id)} dari project?`))
+    run(async () => must(await sb.from("workos_joint_members").delete().eq("task_id", openId).eq("member_id", id)));
+});
+$("dStatus").addEventListener("click", (e) => {
+  if (e.target.id !== "toggleStatus") return;
+  const p = projects.find((x) => x.id === openId);
+  run(async () => must(await sb.from("workos_joint_tasks").update({ status:p.status === "done" ? "active" : "done" }).eq("id", openId)));
+});
+
+// auto-refresh supaya perubahan anggota lain muncul
+setInterval(() => { if (me && !document.hidden && document.activeElement?.tagName !== "INPUT") load(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (me && !document.hidden) load(); });
+
+const onSession = async (session) => {
+  if (!session) { me = null; $("list").classList.add("hidden"); $("detail").classList.add("hidden"); $("login").classList.remove("hidden"); $("logout").classList.add("hidden"); return; }
+  me = session.user; $("login").classList.add("hidden"); $("logout").classList.remove("hidden");
+  const [pf, po] = await Promise.all([
+    sb.from("profiles").select("full_name").eq("id", me.id).maybeSingle(),
+    sb.from("profile_organizations").select("organization_id").eq("user_id", me.id).limit(1),
+  ]);
+  $("who").textContent = pf.data?.full_name || me.email; orgId = po.data?.[0]?.organization_id ?? null;
+  await load();
+};
+const { data:{ session } } = await sb.auth.getSession(); onSession(session);
+sb.auth.onAuthStateChange((ev, s) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") onSession(s); });
+$("loginBtn").addEventListener("click", async () => {
+  $("loginErr").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("password").value });
+  if (error) $("loginErr").textContent = error.message;
+});
+$("logout").addEventListener("click", () => sb.auth.signOut());
+</script>
+</body>
+</html>
