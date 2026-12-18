@@ -2387,6 +2387,7 @@ class WorkOSJoint extends HTMLElement {
     this.owner = PROFILE.id;
     this.picView = state.view === 'picwork';
     this.rows = [];
+    this.expanded = new Set();
     this.innerHTML = '<div class="wj-top"></div><p role="status" class="wj-status">Memuat tugas…</p><div class="wj-list"></div><dialog class="wj-dialog"><form><h3></h3><div class="wj-fields"></div><p role="alert"></p><div class="wj-buttons"><button type="button" data-close>Batal</button><button type="submit" class="btn primary">Simpan</button></div></form></dialog>';
     this.dialog = this.querySelector('dialog');
     this.form = this.querySelector('form');
@@ -2412,6 +2413,8 @@ class WorkOSJoint extends HTMLElement {
     if (btn.dataset.action) this.openEditor(btn.dataset.action, btn.dataset.id);
     if (btn.hasAttribute('data-retry')) this.refresh();
     if (btn.dataset.delproject && confirm('Hapus project "' + btn.dataset.name + '" beserta semua task dan anggotanya? Ini tidak bisa dibatalkan.')) this.taskOp(sb.rpc('workos_joint_delete', {task: btn.dataset.delproject}));
+    if (btn.dataset.more) { this.expanded.has(btn.dataset.more) ? this.expanded.delete(btn.dataset.more) : this.expanded.add(btn.dataset.more); this.draw(this.lastRows); return; }
+    if (btn.dataset.delnote && confirm('Hapus catatan ini?')) this.taskOp(sb.from('workos_project_notes').delete().eq('id', btn.dataset.delnote));
     if (btn.dataset.del && confirm('Hapus task ini?')) this.taskOp(sb.from('workos_project_tasks').delete().eq('id', btn.dataset.del));
   }
 
@@ -2434,6 +2437,16 @@ class WorkOSJoint extends HTMLElement {
   }
 
   taskAdd(event) {
+    const noteForm = event.target.closest('form[data-add-note]');
+    if (noteForm) {
+      event.preventDefault();
+      const body = noteForm.elements.body.value.trim(), url = noteForm.elements.url.value.trim();
+      if (!body && !url) return;
+      if (url && !/^https?:\/\//i.test(url)) return toast('Link harus diawali http:// atau https://');
+      noteForm.elements.body.value = ''; noteForm.elements.url.value = '';
+      this.taskOp(sb.from('workos_project_notes').insert({project_id: noteForm.dataset.addNote, body: body || null, url: url || null}));
+      return;
+    }
     const form = event.target.closest('form[data-add-task]');
     if (!form) return;
     event.preventDefault();
@@ -2452,7 +2465,7 @@ class WorkOSJoint extends HTMLElement {
       this.rows = data || [];
       const rows = this.rows.filter(t => this.picView ? t.pic === this.owner : t.members.some(m => m.id === this.owner));
       const signature = JSON.stringify(rows);
-      const typing = document.activeElement?.closest?.('form[data-add-task]') && document.activeElement.value;
+      const typing = document.activeElement?.closest?.('form[data-add-task],form[data-add-note]') && document.activeElement.value;
       if (signature !== this.signature && !typing) {
         this.draw(rows);
         this.signature = signature;
@@ -2469,6 +2482,7 @@ class WorkOSJoint extends HTMLElement {
   }
 
   draw(rows) {
+    this.lastRows = rows;
     const tasks = rows.flatMap(t => t.tasks || []);
     const summary = this.picView && tasks.length
       ? '<div class="wj-summary"><strong>Progres project yang saya pimpin</strong>' + this.bar(jointAverage(tasks),'Progres keseluruhan PIC') +
@@ -2477,11 +2491,23 @@ class WorkOSJoint extends HTMLElement {
     this.querySelector('.wj-list').innerHTML = rows.map(t => {
       const list = t.tasks || [], done = list.filter(x => x.done).length;
       const who = [{id:t.pic, name:t.pic_name}, ...t.members.filter(m => m.id !== t.pic)];
-      const items = list.map(k =>
+      const LIM = 2, openT = this.expanded.has('t:' + t.id), openN = this.expanded.has('n:' + t.id);
+      const more = (key, shown, total, isOpen) => total > LIM ? '<li><button type="button" data-more="' + key + '">' + (isOpen ? 'Ringkas' : 'Lihat ' + (total - LIM) + ' lainnya') + '</button></li>' : '';
+      const taskHtml = list.map(k =>
         '<li><label><input type="checkbox" data-done="' + esc(k.id) + '"' + (k.done ? ' checked' : '') + '> <span' + (k.done ? ' style="text-decoration:line-through;opacity:.6"' : '') + '>' + esc(k.title) + '</span></label>' +
         '<small>' + (k.assigned_name ? esc(k.assigned_name) : '') + (k.done && k.done_by_name ? (k.assigned_name ? ' · ' : '') + 'selesai oleh ' + esc(k.done_by_name) : '') + '</small>' +
         '<button type="button" data-del="' + esc(k.id) + '">Hapus</button></li>'
-      ).join('') || '<li><small>Belum ada task. Tambahkan di bawah.</small></li>';
+      );
+      const items = (taskHtml.slice(0, openT ? undefined : LIM).join('') + more('t:' + t.id, 0, list.length, openT)) || '<li><small>Belum ada task. Tambahkan di bawah.</small></li>';
+      const notes = t.notes || [];
+      const fmt = d => new Date(d).toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+      const noteHtml = notes.map(n => {
+        const link = n.url && /^https?:\/\//i.test(n.url) ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(n.url.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 60)) + '</a>' : '';
+        return '<li><div>' + (n.body ? esc(n.body) : '') + (n.body && link ? '<br>' : '') + link +
+          '<small>' + esc(n.by_name) + ' · ' + fmt(n.at) + '</small></div>' +
+          (n.by === this.owner || t.pic === this.owner ? '<button type="button" data-delnote="' + esc(n.id) + '">Hapus</button>' : '') + '</li>';
+      });
+      const noteItems = (noteHtml.slice(0, openN ? undefined : LIM).join('') + more('n:' + t.id, 0, notes.length, openN)) || '<li><small>Belum ada catatan.</small></li>';
       return '<article class="card wj-card"><h3>' + esc(t.title) + '</h3><p>' + esc(orgById(t.org)?.name || '') + ' · PIC ' + esc(t.pic_name) + '</p>' +
         '<div class="wj-total"><strong>Progres</strong>' + this.bar(jointAverage(list),'Progres ' + t.title) +
         '<small>' + done + ' selesai · ' + (list.length - done) + ' belum · ' + list.length + ' task</small></div>' +
@@ -2489,6 +2515,8 @@ class WorkOSJoint extends HTMLElement {
         '<form data-add-task="' + esc(t.id) + '" class="wj-addtask"><input name="title" maxlength="300" placeholder="Tambah task baru…" aria-label="Task baru" required>' +
         '<select name="who" aria-label="Penanggung jawab"><option value="">Siapa saja</option>' + who.map(m => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join('') + '</select>' +
         '<button type="submit" class="btn primary">Tambah</button></form>' +
+        '<h4 style="margin:.9rem 0 .2rem;font-size:1rem">Catatan &amp; link</h4><ul>' + noteItems + '</ul>' +
+        '<form data-add-note="' + esc(t.id) + '" class="wj-addtask"><input name="body" maxlength="2000" placeholder="Tulis update / catatan…" aria-label="Catatan"><input name="url" type="url" maxlength="1000" placeholder="Link (opsional)" aria-label="Link"><button type="submit" class="btn primary">Kirim</button></form>' +
         '<p><small>Anggota: ' + esc(t.members.map(m => m.name + (m.part ? ' (' + m.part + ')' : '')).join(', ') || '-') + '</small></p>' +
         (t.pic === this.owner ? '<button type="button" data-action="add" data-id="' + esc(t.id) + '">Tugaskan anggota</button> <button type="button" data-delproject="' + esc(t.id) + '" data-name="' + esc(t.title) + '" style="color:#a82029">Hapus project</button>' : '') + '</article>';
     }).join('') || '<div class="card wj-card">' + (this.picView ? 'Belum ada project yang kamu pimpin.' : 'Belum ada project yang melibatkanmu.') + '</div>';
