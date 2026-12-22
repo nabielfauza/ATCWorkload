@@ -1,6 +1,6 @@
 -- Stok Fluenzy per lokasi + history perubahan.
 -- Semua anggota WorkOS yang aktif boleh melihat dan mengubah angka stok.
--- History tercatat otomatis setiap kali angka berubah, dan hanya Ardi Firmansyah
+-- History tercatat otomatis setiap kali angka berubah, dan hanya Ari Armadi
 -- yang boleh mengubah atau menghapus baris history.
 -- Jalankan sekali di Supabase: SQL Editor -> paste -> Run. Aman dijalankan ulang.
 
@@ -10,13 +10,13 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.profiles p where p.id = auth.uid() and p.active);
 $$;
 
--- Ardi Firmansyah (profiles.id). Ganti id ini kalau pemegang hak edit history berubah.
+-- Ari Armadi (profiles.id). Ganti id ini kalau pemegang hak edit history berubah.
 create or replace function public.fluenzy_is_history_admin()
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from public.profiles p
     where p.id = auth.uid()
-      and p.id = '9d06510e-9032-4863-a99b-fcac5a3c9a97'::uuid
+      and p.id = '8dda4b83-bb80-4fdd-aa23-a4cfa76811ac'::uuid
       and p.active
   );
 $$;
