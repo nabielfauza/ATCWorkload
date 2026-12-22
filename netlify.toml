@@ -1,0 +1,13 @@
+# Tutup akses publik ke path /.netlify/* (404 untuk semua orang).
+[[redirects]]
+  from = "/.netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Header pengaman untuk semua halaman.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Robots-Tag = "noindex"
