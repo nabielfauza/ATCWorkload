@@ -150,11 +150,11 @@ const api = DEMO ? {
   },
   async editHistory(id, patch) {
     const { data, error } = await sb.from("fluenzy_stock_history").update(patch).eq("id", id).select();
-    if (error) throw error; if (!data.length) throw new Error("Ditolak: hanya Ari Armadi yang bisa mengubah history.");
+    if (error) throw error; if (!data.length) throw new Error("Ditolak: hanya Ardi Firmansyah yang bisa mengubah history.");
   },
   async deleteHistory(id) {
     const { data, error } = await sb.from("fluenzy_stock_history").delete().eq("id", id).select();
-    if (error) throw error; if (!data.length) throw new Error("Ditolak: hanya Ari Armadi yang bisa menghapus history.");
+    if (error) throw error; if (!data.length) throw new Error("Ditolak: hanya Ardi Firmansyah yang bisa menghapus history.");
   },
 };
 
@@ -179,7 +179,7 @@ function renderStock() {
 }
 
 function renderHistory() {
-  $("histNote").textContent = isAdmin ? "· Anda bisa mengubah history" : "· hanya Ari Armadi yang bisa mengubah";
+  $("histNote").textContent = isAdmin ? "· Anda bisa mengubah history" : "· hanya Ardi Firmansyah yang bisa mengubah";
   $("histBody").innerHTML = history.map((h) => {
     const d = h.qty_before == null ? null : h.qty_after - h.qty_before;
     const change = h.qty_before == null ? `${h.qty_after}` : `${h.qty_before} → ${h.qty_after} <span class="${d >= 0 ? "delta-up" : "delta-down"}">(${d >= 0 ? "+" : ""}${d})</span>`;

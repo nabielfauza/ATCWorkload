@@ -3,7 +3,7 @@
 Halaman stok Fluenzy per lokasi (`index.html`), tersambung ke Supabase WorkOS.
 
 - Semua anggota WorkOS yang aktif bisa mengubah angka stok; setiap perubahan otomatis masuk history.
-- History hanya bisa diubah atau dihapus oleh **Ari Armadi** (dijaga oleh RLS di database, bukan cuma di tampilan).
+- History hanya bisa diubah atau dihapus oleh **Ardi Firmansyah** (dijaga oleh RLS di database, bukan cuma di tampilan).
 
 ## Pasang di Supabase
 
