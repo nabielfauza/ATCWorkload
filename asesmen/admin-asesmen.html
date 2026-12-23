@@ -89,6 +89,7 @@
         <h2>Jadwal per hari</h2>
         <div class="row" style="margin-bottom:12px">
           <div class="field"><label for="asa-date">Tanggal</label><input id="asa-date" type="date"></div>
+          <button id="asa-send-day" class="btn primary" type="button">Kirim jadwal ke WA</button>
           <button id="asa-close-day" class="btn danger" type="button">Tutup 1 hari</button>
           <button id="asa-open-day" class="btn" type="button">Buka lagi 1 hari</button>
         </div>
@@ -167,6 +168,29 @@
         ? `Assalamualaikum ${b.nama}, mohon maaf, jadwal asesmen speaking kamu pada ${jadwal} perlu diubah.\n\nSilakan pilih jadwal baru di ${url} memakai kode booking ${b.kode}.\n\nTerima kasih.\nAlif Training Centre`
         : `Assalamualaikum ${b.nama}, ini pengingat asesmen speaking Alif Training Centre.\n\nJadwal: ${jadwal}\nLokasi/link: ${data.pengaturan.lokasi || '-'}\nKode booking: ${b.kode}\n\nUntuk pindah/batal: ${url}\n\nTerima kasih.`;
       return 'https://wa.me/' + encodeURIComponent(b.wa) + '?text=' + encodeURIComponent(text);
+    }
+
+    // ringkasan jadwal satu hari untuk dikirim ke penguji
+    function dayText(date) {
+      const list = data.booking.filter(b => b.status !== 'batal' && dayKey(b.mulai) === date);
+      if (!list.length) return '';
+      const lines = list.map((b, i) => `${i + 1}. ${clock(b.mulai)}–${clock(b.selesai)} ${b.nama} (${b.wa})`
+        + (b.status !== 'terjadwal' ? ` - ${STATUS[b.status]}` : b.ditutup ? ' - PERLU DIJADWAL ULANG' : ''));
+      return `Pengingat jadwal asesmen speaking\n${dayLong(list[0].mulai)} (WIB)\nLokasi/link: ${data.pengaturan.lokasi || '-'}\n\n${lines.join('\n')}\n\nTotal: ${list.length} peserta`;
+    }
+    function sendDay() {
+      const date = $('asa-date').value;
+      if (!date) return message('Pilih tanggal dulu.', true);
+      // jendela dibuka dulu (kalau sesudah menunggu data, browser memblokirnya)
+      const win = window.open('', '_blank');
+      if (!win) return message('Browser memblokir tab baru. Izinkan pop-up untuk situs ini.', true);
+      win.opener = null;
+      run(async () => {
+        try { await load(); } catch (e) { win.close(); throw e; }
+        const text = dayText(date);
+        if (!text) { win.close(); return message('Belum ada peserta di tanggal ini.', true); }
+        win.location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+      });
     }
 
     async function load() {
@@ -308,6 +332,7 @@
     $('asa-refresh').addEventListener('click', () => run(async () => { await load(); message('Data dimuat ulang.'); }));
     $('asa-export').addEventListener('click', () => run(async () => { await load(); exportCsv(); }));
     $('asa-date').addEventListener('change', render);
+    $('asa-send-day').addEventListener('click', sendDay);
     $('asa-close-day').addEventListener('click', () => $('asa-date').value && confirm(`Tutup SEMUA slot tanggal ${$('asa-date').value}?`) && toggle(null, $('asa-date').value, true));
     $('asa-open-day').addEventListener('click', () => $('asa-date').value && toggle(null, $('asa-date').value, false));
     $('asa-copy-link').addEventListener('click', async () => {

@@ -114,4 +114,5 @@ Selesai tes, batalkan booking percobaan (status → **Batal**).
 - **Setelah asesmen:** ubah status jadi **Selesai** atau **Tidak hadir**. "Tidak hadir" boleh booking lagi; "Selesai" tidak.
 - **Ganti batch:** ganti kode batch. Link lama tidak bisa dipakai booking baru, tapi peserta lama masih bisa cek/pindah/batal dengan kode booking.
 - **Ada booking palsu:** ubah statusnya jadi **Batal**, lalu ganti kode batch. Tanpa OTP, siapa pun yang punya link bisa booking.
+- **Pengingat ke penguji:** di "Jadwal per hari" pilih tanggal → **Kirim jadwal ke WA** → pilih kontaknya → kirim.
 - **Pengingat WA dikirim manual** lewat tombol. Tidak ada pesan otomatis.
