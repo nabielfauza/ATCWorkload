@@ -28,6 +28,7 @@
     #asesmen-admin .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
     #asesmen-admin .full{grid-column:1/-1}
     #asesmen-admin .msg{padding:11px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;background:var(--soft);color:#2b6257;border:1px solid #cfe0dc}
+    #asesmen-admin #asa-msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;width:max-content;max-width:calc(100% - 28px);margin:0;box-shadow:var(--shadow)}
     #asesmen-admin .msg.error,#asesmen-admin .warn{background:var(--red);border-color:#efcdcd;color:#8c3030}
     #asesmen-admin .warn{padding:12px;border:1px solid #efcdcd;border-radius:12px;font-size:13px;margin-bottom:14px}
     #asesmen-admin .slot{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 0}
@@ -134,7 +135,9 @@
       $('asa-msg').textContent = text || '';
       $('asa-msg').classList.toggle('error', isError);
       show('asa-msg', !!text);
-      if (text) $('asa-msg').scrollIntoView({ block:'nearest' });
+      // notifikasi melayang: posisi layar tidak bergeser, hilang sendiri
+      clearTimeout(message.timer);
+      if (text) message.timer = setTimeout(() => show('asa-msg', false), isError ? 10000 : 4000);
     }
     async function rpc(name, args) {
       const { data: result, error } = await supabase.rpc(name, args);
