@@ -1,0 +1,343 @@
+<!-- wp:html -->
+<div id="asesmen-admin">
+  <style>
+    #asesmen-admin{
+      --text:#182126;--muted:#6d787d;--line:#dde5e2;--green:#123f3a;--soft:#e8f0ee;--red:#fff1f1;--amber:#f6efe0;
+      --shadow:0 12px 30px rgba(24,33,38,.07);
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);background:#f4f7f6;padding:24px 14px 48px;line-height:1.45;text-align:left
+    }
+    #asesmen-admin *{box-sizing:border-box}
+    #asesmen-admin .wrap{max-width:1100px;margin:auto}
+    #asesmen-admin .hidden{display:none!important}
+    #asesmen-admin h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;color:var(--text);font-family:inherit}
+    #asesmen-admin h2{font-size:17px;margin:0 0 12px;color:var(--text);font-family:inherit}
+    #asesmen-admin .sub,#asesmen-admin .meta{color:var(--muted);font-size:12px}
+    #asesmen-admin .card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+    #asesmen-admin .login{max-width:440px;margin:40px auto;padding:28px;box-shadow:var(--shadow)}
+    #asesmen-admin .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    #asesmen-admin label{font-size:12px;font-weight:750;margin:0}
+    #asesmen-admin input,#asesmen-admin select{font:inherit;font-size:14px;width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--text);margin:0;height:auto;min-height:40px}
+    #asesmen-admin .btn{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;margin:0;width:auto;line-height:1.3;text-decoration:none;display:inline-block;text-transform:none;letter-spacing:normal;box-shadow:none}
+    #asesmen-admin .btn:hover,#asesmen-admin .btn:focus{background:var(--soft);color:var(--text)}
+    #asesmen-admin .btn.primary,#asesmen-admin .btn.primary:hover,#asesmen-admin .btn.primary:focus{background:var(--green);color:#fff;border-color:var(--green)}
+    #asesmen-admin .btn.danger{color:#8c3030;border-color:#efcdcd}
+    #asesmen-admin .btn:disabled{opacity:.55;cursor:not-allowed}
+    #asesmen-admin .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+    #asesmen-admin .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    #asesmen-admin .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+    #asesmen-admin .full{grid-column:1/-1}
+    #asesmen-admin .msg{padding:11px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;background:var(--soft);color:#2b6257;border:1px solid #cfe0dc}
+    #asesmen-admin .msg.error,#asesmen-admin .warn{background:var(--red);border-color:#efcdcd;color:#8c3030}
+    #asesmen-admin .warn{padding:12px;border:1px solid #efcdcd;border-radius:12px;font-size:13px;margin-bottom:14px}
+    #asesmen-admin .slot{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 0}
+    #asesmen-admin .slot>.info{flex:1;min-width:190px;overflow-wrap:anywhere}
+    #asesmen-admin .slot select{width:auto}
+    #asesmen-admin .pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;background:#eef2f3;margin-left:6px}
+    #asesmen-admin .pill.terjadwal{background:#eaf1f8;color:#385d7b}
+    #asesmen-admin .pill.selesai{background:#e8f4eb;color:#2d6a3a}
+    #asesmen-admin .pill.tidak_hadir,#asesmen-admin .pill.ditutup{background:var(--amber);color:#725b24}
+    #asesmen-admin .pill.batal{background:var(--red);color:#8b3333}
+  </style>
+
+  <div class="wrap">
+    <section id="asa-login" class="card login">
+      <h1>Admin Asesmen</h1>
+      <p class="sub">Masuk dengan akun staf asesmen ATC.</p>
+      <form id="asa-login-form">
+        <div class="field" style="margin-bottom:12px"><label for="asa-email">Email</label><input id="asa-email" type="email" autocomplete="username" required></div>
+        <div class="field" style="margin-bottom:14px"><label for="asa-password">Password</label><input id="asa-password" type="password" autocomplete="current-password" required></div>
+        <button class="btn primary" type="submit" style="width:100%">Masuk</button>
+      </form>
+      <div id="asa-login-error" class="msg error hidden" style="margin-top:12px" role="alert"></div>
+    </section>
+
+    <section id="asa-dash" class="hidden">
+      <div class="top">
+        <div><h1>Jadwal Asesmen Speaking</h1><div class="sub">Alif Training Centre · semua jam WIB</div></div>
+        <div class="row">
+          <span id="asa-who" class="meta"></span>
+          <button id="asa-refresh" class="btn" type="button">Muat ulang</button>
+          <button id="asa-export" class="btn" type="button">Export CSV</button>
+          <button id="asa-logout" class="btn" type="button">Keluar</button>
+        </div>
+      </div>
+
+      <div id="asa-msg" class="msg hidden" role="status"></div>
+      <div id="asa-reschedule" class="warn hidden"></div>
+
+      <div class="card">
+        <h2>Link untuk peserta</h2>
+        <div id="asa-link" style="overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:13px;margin-bottom:10px"></div>
+        <button id="asa-copy-link" class="btn" type="button">Salin link</button>
+      </div>
+
+      <form id="asa-open" class="card">
+        <h2>Buka slot massal</h2>
+        <div class="grid">
+          <div class="field"><label for="asa-o-date">Tanggal</label><input id="asa-o-date" type="date" required></div>
+          <div class="field"><label for="asa-o-start">Jam mulai</label><input id="asa-o-start" type="time" required></div>
+          <div class="field"><label for="asa-o-end">Jam selesai</label><input id="asa-o-end" type="time" required></div>
+          <div class="field"><label for="asa-o-gap">Jeda (menit)</label><input id="asa-o-gap" type="number" min="0" max="120" required></div>
+          <button class="btn primary" type="submit">Buka Slot</button>
+        </div>
+        <p class="meta" style="margin:10px 0 0">Tiap slot 20 menit. Jam yang bertumpuk dengan slot yang sudah ada akan dilewati.</p>
+      </form>
+
+      <div class="card">
+        <h2>Jadwal per hari</h2>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field"><label for="asa-date">Tanggal</label><input id="asa-date" type="date"></div>
+          <button id="asa-close-day" class="btn danger" type="button">Tutup 1 hari</button>
+          <button id="asa-open-day" class="btn" type="button">Buka lagi 1 hari</button>
+        </div>
+        <div id="asa-days" class="row" style="margin-bottom:12px"></div>
+        <div id="asa-list"></div>
+      </div>
+
+      <form id="asa-settings" class="card">
+        <h2>Pengaturan</h2>
+        <div class="grid">
+          <div class="field"><label for="asa-s-batch">Kode batch</label><input id="asa-s-batch" maxlength="40" required></div>
+          <div class="field"><label for="asa-s-days">Booking dibuka (hari ke depan)</label><input id="asa-s-days" type="number" min="1" max="60" required></div>
+          <div class="field"><label for="asa-s-min">Minimal booking (jam sebelum)</label><input id="asa-s-min" type="number" min="0" max="168" required></div>
+          <div class="field"><label for="asa-s-limit">Batas pindah/batal (jam)</label><input id="asa-s-limit" type="number" min="0" max="168" required></div>
+          <div class="field"><label for="asa-s-gap">Jeda default (menit)</label><input id="asa-s-gap" type="number" min="0" max="120" required></div>
+          <div class="field full"><label for="asa-s-place">Lokasi / link meeting</label><input id="asa-s-place" maxlength="500"></div>
+          <div class="field full"><label for="asa-s-url">Alamat halaman peserta</label><input id="asa-s-url" type="url" required></div>
+          <button class="btn primary" type="submit">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://jkgvfvpwjkldrbhktoyv.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GTyBNbP0_zCLvhqCbvSkTA_ajSqb1Il';
+    // sesi dipisah dari halaman Recruitment Admin supaya tidak saling mengeluarkan
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: 'asesmen-admin-auth' } });
+
+    const $ = id => document.getElementById(id);
+    const TZ = 'Asia/Jakarta';
+    const dayKey = v => new Intl.DateTimeFormat('en-CA', { timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(v));
+    const clock = v => new Intl.DateTimeFormat('en-GB', { timeZone:TZ, hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).format(new Date(v));
+    const dayLong = v => new Intl.DateTimeFormat('id-ID', { timeZone:TZ, weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(new Date(v));
+    const dayShort = d => new Intl.DateTimeFormat('id-ID', { timeZone:TZ, weekday:'short', day:'numeric', month:'short' }).format(new Date(d + 'T12:00:00+07:00'));
+    const STATUS = { terjadwal:'Terjadwal', selesai:'Selesai', tidak_hadir:'Tidak hadir', batal:'Batal' };
+
+    let data = null, busy = false;
+
+    function show(id, on) { $(id).classList.toggle('hidden', !on); }
+    function message(text, isError = false) {
+      $('asa-msg').textContent = text || '';
+      $('asa-msg').classList.toggle('error', isError);
+      show('asa-msg', !!text);
+      if (text) $('asa-msg').scrollIntoView({ block:'nearest' });
+    }
+    async function rpc(name, args) {
+      const { data: result, error } = await supabase.rpc(name, args);
+      if (error) throw error;
+      return result;
+    }
+    async function run(fn) {
+      if (busy) return;
+      busy = true;
+      try { await fn(); }
+      catch (e) { message(e.message || 'Terjadi kesalahan.', true); }
+      finally { busy = false; }
+    }
+
+    // semua teks dari database dipasang lewat textContent, bukan innerHTML (anti XSS)
+    function el(tag, props = {}, ...children) {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children.filter(c => c !== null && c !== undefined && c !== false));
+      return node;
+    }
+    const btn = (label, cls, click) => el('button', { type:'button', className:'btn ' + cls, onclick:click }, label);
+
+    function waLink(b) {
+      const url = data.pengaturan.url_halaman;
+      const jadwal = `${dayLong(b.mulai)} pukul ${clock(b.mulai)} WIB`;
+      const text = b.ditutup
+        ? `Assalamualaikum ${b.nama}, mohon maaf, jadwal asesmen speaking kamu pada ${jadwal} perlu diubah.\n\nSilakan pilih jadwal baru di ${url} memakai kode booking ${b.kode}.\n\nTerima kasih.\nAlif Training Centre`
+        : `Assalamualaikum ${b.nama}, ini pengingat asesmen speaking Alif Training Centre.\n\nJadwal: ${jadwal}\nLokasi/link: ${data.pengaturan.lokasi || '-'}\nKode booking: ${b.kode}\n\nUntuk pindah/batal: ${url}\n\nTerima kasih.`;
+      return 'https://wa.me/' + encodeURIComponent(b.wa) + '?text=' + encodeURIComponent(text);
+    }
+
+    async function load() {
+      data = await rpc('asesmen_admin_data');
+      render();
+    }
+
+    function fillSettings() {
+      const p = data.pengaturan;
+      $('asa-s-batch').value = p.kode_batch;
+      $('asa-s-days').value = p.hari_ke_depan;
+      $('asa-s-min').value = p.min_jam_booking;
+      $('asa-s-limit').value = p.batas_jam_ubah;
+      $('asa-s-gap').value = p.jeda_menit;
+      $('asa-s-place').value = p.lokasi;
+      $('asa-s-url').value = p.url_halaman;
+      $('asa-o-gap').value = p.jeda_menit;
+    }
+
+    function participantLink() {
+      const p = data.pengaturan;
+      try { const u = new URL(p.url_halaman); u.searchParams.set('k', p.kode_batch); return u.href; }
+      catch { return p.url_halaman; }
+    }
+
+    function render() {
+      $('asa-link').textContent = participantLink();
+
+      // peringatan: jadwal ditutup tetapi pesertanya belum pindah
+      const pending = data.booking.filter(b => b.status === 'terjadwal' && b.ditutup);
+      $('asa-reschedule').replaceChildren(
+        el('strong', {}, `${pending.length} peserta perlu dijadwal ulang (slotnya ditutup):`),
+        ...pending.map(b => el('div', { style:'margin-top:8px' },
+          `${b.nama} · ${b.wa} · ${dayLong(b.mulai)} ${clock(b.mulai)} `,
+          el('a', { className:'btn', href:waLink(b), target:'_blank', rel:'noopener noreferrer' }, 'WhatsApp'))));
+      show('asa-reschedule', pending.length > 0);
+
+      const date = $('asa-date').value;
+      const today = dayKey(Date.now());
+      const upcoming = [...new Set(data.slot.map(s => dayKey(s.mulai)).filter(d => d >= today))].slice(0, 14);
+      $('asa-days').replaceChildren(...upcoming.map(d =>
+        btn(dayShort(d), d === date ? 'primary' : '', () => { $('asa-date').value = d; render(); })));
+
+      const slots = data.slot.filter(s => dayKey(s.mulai) === date);
+      const rows = slots.map(s => {
+        const all = data.booking.filter(b => b.slot_id === s.id);
+        const active = all.find(b => b.status !== 'batal');
+        const head = el('div', { className:'info' },
+          el('strong', {}, `${clock(s.mulai)}–${clock(s.selesai)}`),
+          s.ditutup ? el('span', { className:'pill ditutup' }, 'Ditutup') : null,
+          active ? el('span', { className:'pill ' + active.status }, STATUS[active.status]) : null,
+          el('div', {}, active ? `${active.nama} · ${active.wa}` : (s.ditutup ? '—' : 'Kosong')),
+          active?.email ? el('div', { className:'meta' }, active.email) : null,
+          active ? el('div', { className:'meta' }, `Kode ${active.kode} · batch ${active.batch}`) : null,
+          ...all.filter(b => b.status === 'batal').map(b => el('div', { className:'meta' }, `Batal: ${b.nama} · ${b.wa}`)));
+        const actions = el('div', { className:'row' });
+        if (active) {
+          const select = el('select', { ariaLabel:'Status booking' },
+            ...Object.entries(STATUS).map(([v, label]) => el('option', { value:v }, label)));
+          select.value = active.status;
+          select.onchange = () => setStatus(active, select);
+          actions.append(select, el('a', { className:'btn', href:waLink(active), target:'_blank', rel:'noopener noreferrer' }, 'WhatsApp'));
+        }
+        actions.append(s.ditutup
+          ? btn('Buka lagi', '', () => toggle(s.id, null, false))
+          : btn('Tutup', 'danger', () => toggle(s.id, null, true)));
+        return el('div', { className:'slot' }, head, actions);
+      });
+      $('asa-list').replaceChildren(...(rows.length ? rows : [el('p', { className:'meta' }, 'Belum ada slot pada tanggal ini.')]));
+    }
+
+    function setStatus(b, select) {
+      const status = select.value;
+      if (status === 'batal' && !confirm(`Batalkan booking ${b.nama}? Jangan lupa beri tahu pesertanya.`)) { select.value = b.status; return; }
+      run(async () => {
+        try { await rpc('asesmen_admin_status', { p_booking_id:b.id, p_status:status }); message('Status disimpan.'); }
+        finally { await load(); }
+      });
+    }
+
+    function toggle(slotId, date, close) {
+      run(async () => {
+        const args = { p_slot_id:slotId, p_tanggal:date, p_tutup:close, p_konfirmasi:false };
+        let result = await rpc('asesmen_admin_tutup', args);
+        if (result.perlu_konfirmasi) {
+          const list = result.peserta.map(p => `• ${clock(p.mulai)} ${p.nama} (${p.wa})`).join('\n');
+          if (!confirm(`PERHATIAN: sudah ada peserta yang booking:\n\n${list}\n\nBooking TIDAK dihapus. Mereka ditandai perlu dijadwal ulang dan harus kamu hubungi.\n\nTetap tutup?`)) return;
+          result = await rpc('asesmen_admin_tutup', { ...args, p_konfirmasi:true });
+        }
+        await load();
+        message(close ? 'Slot ditutup.' : 'Slot dibuka lagi (slot yang sudah lewat tidak ikut dibuka).');
+      });
+    }
+
+    function csvCell(v) {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // cegah rumus jalan di Excel
+      return '"' + s.replaceAll('"', '""') + '"';
+    }
+    function exportCsv() {
+      if (!data?.booking.length) return message('Belum ada peserta untuk diexport.', true);
+      const rows = [['Tanggal','Jam (WIB)','Nama','WhatsApp','Email','Status','Kode booking','Batch','Slot ditutup'],
+        ...data.booking.map(b => [dayKey(b.mulai), clock(b.mulai), b.nama, b.wa, b.email, STATUS[b.status], b.kode, b.batch, b.ditutup ? 'Ya' : ''])];
+      const blob = new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' });
+      const a = el('a', { href:URL.createObjectURL(blob), download:`asesmen-atc-${dayKey(Date.now())}.csv` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function loginError(text) { $('asa-login-error').textContent = text; show('asa-login-error', !!text); }
+
+    async function enter(session) {
+      try {
+        await load();                       // server menolak kalau bukan staf
+      } catch (e) {
+        await supabase.auth.signOut({ scope:'local' });
+        loginError(e.code === '42501' ? 'Akun ini tidak terdaftar sebagai staf asesmen.' : (e.message || 'Gagal memuat data.'));
+        return;
+      }
+      fillSettings();
+      $('asa-date').value = dayKey(Date.now());
+      $('asa-o-date').value = dayKey(Date.now() + 86400000);
+      render();
+      $('asa-who').textContent = session.user.email || '';
+      show('asa-login', false); show('asa-dash', true);
+    }
+
+    $('asa-login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      run(async () => {
+        loginError('');
+        const { data: auth, error } = await supabase.auth.signInWithPassword({ email:$('asa-email').value.trim(), password:$('asa-password').value });
+        if (error) return loginError(error.message);
+        $('asa-password').value = '';
+        await enter(auth.session);
+      });
+    });
+    $('asa-logout').addEventListener('click', async () => { await supabase.auth.signOut({ scope:'local' }); location.reload(); });
+    $('asa-refresh').addEventListener('click', () => run(async () => { await load(); message('Data dimuat ulang.'); }));
+    $('asa-export').addEventListener('click', () => run(async () => { await load(); exportCsv(); }));
+    $('asa-date').addEventListener('change', render);
+    $('asa-close-day').addEventListener('click', () => $('asa-date').value && confirm(`Tutup SEMUA slot tanggal ${$('asa-date').value}?`) && toggle(null, $('asa-date').value, true));
+    $('asa-open-day').addEventListener('click', () => $('asa-date').value && toggle(null, $('asa-date').value, false));
+    $('asa-copy-link').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(participantLink()); message('Link disalin.'); }
+      catch { message('Salin link secara manual.', true); }
+    });
+    $('asa-open').addEventListener('submit', e => {
+      e.preventDefault();
+      run(async () => {
+        const r = await rpc('asesmen_admin_buka_slot', {
+          p_tanggal:$('asa-o-date').value || null, p_jam_mulai:$('asa-o-start').value || null,
+          p_jam_selesai:$('asa-o-end').value || null, p_jeda:Number($('asa-o-gap').value || 0)
+        });
+        $('asa-date').value = $('asa-o-date').value;
+        await load();
+        message(`${r.dibuat} slot dibuka.` + (r.bentrok ? ` ${r.bentrok} dilewati karena sudah ada/bertumpuk.` : '') + (r.sudah_lewat ? ` ${r.sudah_lewat} dilewati karena jamnya sudah lewat.` : ''));
+      });
+    });
+    $('asa-settings').addEventListener('submit', e => {
+      e.preventDefault();
+      run(async () => {
+        await rpc('asesmen_admin_simpan_pengaturan', {
+          p_kode_batch:$('asa-s-batch').value, p_hari:Number($('asa-s-days').value), p_min_jam:Number($('asa-s-min').value),
+          p_batas_jam:Number($('asa-s-limit').value), p_jeda:Number($('asa-s-gap').value),
+          p_lokasi:$('asa-s-place').value, p_url:$('asa-s-url').value
+        });
+        await load(); fillSettings();
+        message('Pengaturan disimpan.');
+      });
+    });
+
+    const { data:{ session } } = await supabase.auth.getSession();
+    if (session) await run(() => enter(session));
+  </script>
+</div>
+<!-- /wp:html -->

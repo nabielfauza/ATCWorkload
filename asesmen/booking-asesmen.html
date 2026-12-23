@@ -1,0 +1,336 @@
+<!-- wp:html -->
+<div id="asesmen-booking">
+  <style>
+    #asesmen-booking{
+      --card:#fff;--text:#182126;--muted:#6d787d;--line:#dde5e2;--green:#123f3a;--soft:#e8f0ee;--red:#fff1f1;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);background:#f4f7f6;padding:20px 12px 40px;line-height:1.5;text-align:left
+    }
+    #asesmen-booking *{box-sizing:border-box}
+    #asesmen-booking .wrap{max-width:520px;margin:0 auto}
+    #asesmen-booking .hidden{display:none!important}
+    #asesmen-booking .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 12px 30px rgba(24,33,38,.07)}
+    #asesmen-booking h1{font-size:23px;margin:0 0 4px;color:var(--text);letter-spacing:-.02em;font-family:inherit}
+    #asesmen-booking h2{font-size:16px;margin:0 0 10px;color:var(--text);font-family:inherit}
+    #asesmen-booking p{margin:0 0 10px}
+    #asesmen-booking .sub{color:var(--muted);font-size:13px}
+    #asesmen-booking .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+    #asesmen-booking button,#asesmen-booking a.btn{
+      font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--text);
+      border-radius:10px;padding:11px 10px;cursor:pointer;min-height:44px;text-decoration:none;text-align:center;
+      display:inline-block;line-height:1.3;margin:0;text-transform:none;letter-spacing:normal;box-shadow:none;width:auto
+    }
+    #asesmen-booking button:hover,#asesmen-booking button:focus,#asesmen-booking a.btn:hover{background:var(--soft);color:var(--text)}
+    #asesmen-booking button.on,#asesmen-booking .primary,#asesmen-booking a.btn.primary,#asesmen-booking button.primary:hover,#asesmen-booking button.primary:focus,#asesmen-booking button.on:hover,#asesmen-booking button.on:focus,#asesmen-booking a.btn.primary:hover{background:var(--green);color:#fff;border-color:var(--green)}
+    #asesmen-booking button.block,#asesmen-booking a.btn.block{display:block;width:100%;margin-top:10px}
+    #asesmen-booking button.danger{color:#8c3030;border-color:#efcdcd}
+    #asesmen-booking button:disabled{opacity:.55;cursor:not-allowed}
+    #asesmen-booking label{display:block;font-size:12px;font-weight:750;margin:0 0 5px}
+    #asesmen-booking input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--text);margin:0 0 12px;height:auto}
+    #asesmen-booking .msg{background:var(--red);border:1px solid #efcdcd;color:#8c3030;padding:11px;border-radius:10px;font-size:13px;margin-bottom:12px}
+    #asesmen-booking .msg.info{background:var(--soft);border-color:#cfe0dc;color:#2b6257}
+    #asesmen-booking .code{font-family:ui-monospace,monospace;font-size:24px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--soft);border-radius:12px;padding:12px;margin:6px 0;user-select:all;overflow-wrap:anywhere}
+    #asesmen-booking dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:10px}
+    #asesmen-booking dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+    #asesmen-booking .link{border:0;background:none;text-decoration:underline;color:var(--green);width:100%}
+  </style>
+
+  <div class="wrap">
+    <div class="card">
+      <h1>Asesmen Speaking</h1>
+      <div class="sub">Alif Training Centre · 1-on-1 bersama Director · 20 menit · waktu WIB</div>
+    </div>
+
+    <div id="asb-msg" class="msg hidden" role="alert"></div>
+    <div id="asb-loading" class="card">Memuat…</div>
+
+    <div id="asb-picker" class="card hidden">
+      <h2 id="asb-picker-title">1. Pilih hari</h2>
+      <div id="asb-days" class="choices"></div>
+      <div id="asb-times-wrap" class="hidden" style="margin-top:16px">
+        <h2>2. Pilih jam (WIB)</h2>
+        <div id="asb-times" class="choices"></div>
+      </div>
+      <p id="asb-empty" class="sub hidden">Belum ada jadwal yang tersedia. Coba buka lagi nanti atau hubungi tim ATC.</p>
+    </div>
+
+    <form id="asb-form" class="card hidden" novalidate>
+      <h2>3. Data diri</h2>
+      <p class="sub" id="asb-chosen"></p>
+      <label for="asb-nama">Nama lengkap</label>
+      <input id="asb-nama" autocomplete="name" maxlength="100" required>
+      <label for="asb-wa">Nomor WhatsApp</label>
+      <input id="asb-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" maxlength="20" required>
+      <label for="asb-email">Email (boleh kosong)</label>
+      <input id="asb-email" type="email" autocomplete="email" maxlength="200">
+      <button id="asb-submit" class="primary block" type="submit">Konfirmasi Booking</button>
+    </form>
+
+    <div id="asb-move" class="card hidden">
+      <p id="asb-move-info"></p>
+      <button id="asb-move-yes" class="primary block" type="button">Ya, pindah jadwal</button>
+    </div>
+
+    <div id="asb-result" class="card hidden">
+      <h2 id="asb-result-title">Jadwal kamu</h2>
+      <p class="sub">Simpan kode booking ini. Dipakai untuk cek, pindah, atau batal jadwal.</p>
+      <div id="asb-code" class="code"></div>
+      <button id="asb-copy" class="block" type="button">Salin kode</button>
+      <dl>
+        <dt>Nama</dt><dd id="asb-r-name"></dd>
+        <dt>Jadwal</dt><dd id="asb-r-when"></dd>
+        <dt>Lokasi / link meeting</dt><dd id="asb-r-place"></dd>
+        <dt>Status</dt><dd id="asb-r-status"></dd>
+      </dl>
+      <div id="asb-actions">
+        <a id="asb-gcal" class="btn primary block" target="_blank" rel="noopener noreferrer">Tambah ke Google Calendar</a>
+        <button id="asb-reschedule" class="block" type="button">Pindah jadwal</button>
+        <button id="asb-cancel" class="block danger" type="button">Batalkan booking</button>
+      </div>
+      <p id="asb-deadline" class="sub" style="margin-top:10px"></p>
+    </div>
+
+    <form id="asb-lookup" class="card hidden" novalidate>
+      <h2>Sudah punya kode booking?</h2>
+      <label for="asb-kode">Kode booking</label>
+      <input id="asb-kode" autocapitalize="characters" autocomplete="off" maxlength="20">
+      <button class="block" type="submit">Cek jadwal saya</button>
+    </form>
+    <button id="asb-back" class="link hidden" type="button">Kembali</button>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://jkgvfvpwjkldrbhktoyv.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GTyBNbP0_zCLvhqCbvSkTA_ajSqb1Il';
+    // halaman publik: tidak memakai sesi login apa pun
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, storageKey: 'asesmen-publik' }
+    });
+
+    const $ = id => document.getElementById(id);
+    const TZ = 'Asia/Jakarta';
+    const fmt = opts => { const f = new Intl.DateTimeFormat('id-ID', { timeZone: TZ, ...opts }); return v => f.format(new Date(v)); };
+    const dayKey = v => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(v));
+    const dayShort = fmt({ weekday:'short', day:'numeric', month:'short' });
+    const dayLong = fmt({ weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const clock = v => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).format(new Date(v));
+    const when = (a, b) => `${dayLong(a)}, ${clock(a)}–${clock(b)} WIB`;
+
+    const ERRORS = {
+      BATCH_SALAH: 'Link booking tidak berlaku. Minta link terbaru ke tim ATC.',
+      SLOT_DIAMBIL: 'Maaf, jam itu baru saja diambil peserta lain. Daftar jadwal sudah dimuat ulang, silakan pilih jam lain.',
+      SLOT_TIDAK_TERSEDIA: 'Jam itu sudah tidak tersedia. Daftar jadwal sudah dimuat ulang, silakan pilih jam lain.',
+      WA_SUDAH_BOOKING: 'Nomor WhatsApp ini sudah punya booking di batch ini. Pakai kode booking kamu untuk cek atau pindah jadwal.',
+      WA_SALAH: 'Nomor WhatsApp tidak valid. Contoh: 081234567890.',
+      NAMA_SALAH: 'Isi nama lengkap (minimal 2 huruf).',
+      EMAIL_SALAH: 'Format email salah. Perbaiki atau kosongkan.',
+      KODE_SALAH: 'Kode booking tidak ditemukan.',
+      LEWAT_BATAS: 'Sudah lewat batas waktu untuk pindah atau batal. Hubungi tim ATC.',
+      SLOT_SAMA: 'Itu jadwal kamu yang sekarang. Pilih jam lain.',
+      COBA_LAGI: 'Belum berhasil. Silakan coba lagi.'
+    };
+    const STATUS = { terjadwal:'Terjadwal', selesai:'Selesai', tidak_hadir:'Tidak hadir', batal:'Dibatalkan' };
+
+    const batch = (new URLSearchParams(location.search).get('k') || '').trim();
+    let slots = [], selectedDay = '', selected = null, booking = null, moving = false, busy = false;
+
+    function show(id, on) { $(id).classList.toggle('hidden', !on); }
+    function message(text, info = false) {
+      $('asb-msg').textContent = text || '';
+      $('asb-msg').classList.toggle('info', info);
+      show('asb-msg', !!text);
+      if (text) $('asb-msg').scrollIntoView({ block:'nearest' });
+    }
+    async function rpc(name, args) {
+      const { data, error } = await supabase.rpc(name, args);
+      if (error) throw error;
+      return data;
+    }
+    // jalankan satu aksi: cegah klik dobel, tangani gangguan jaringan
+    async function run(fn) {
+      if (busy) return;
+      busy = true;
+      $('asesmen-booking').querySelectorAll('button').forEach(b => b.disabled = true);
+      try { await fn(); }
+      catch (e) { console.error(e); message('Koneksi bermasalah. Periksa internet lalu coba lagi.'); }
+      finally {
+        busy = false;
+        $('asesmen-booking').querySelectorAll('button').forEach(b => b.disabled = false);
+        show('asb-loading', false);
+      }
+    }
+    function button(label, on, click) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.disabled = busy;
+      if (on) b.className = 'on';
+      b.addEventListener('click', click);
+      return b;
+    }
+
+    function renderPicker() {
+      const days = [...new Set(slots.map(s => dayKey(s.mulai)))];
+      if (!days.includes(selectedDay)) selectedDay = '';
+      if (selected && !slots.some(s => s.id === selected.id)) selected = null;
+      $('asb-days').replaceChildren(...days.map(d => button(
+        dayShort(d + 'T12:00:00+07:00'), d === selectedDay,
+        () => { selectedDay = d; selected = null; message(''); renderPicker(); })));
+      $('asb-times').replaceChildren(...slots.filter(s => dayKey(s.mulai) === selectedDay).map(s => button(
+        clock(s.mulai), selected?.id === s.id,
+        () => { selected = s; message(''); renderPicker(); })));
+      show('asb-times-wrap', !!selectedDay);
+      show('asb-empty', !days.length);
+      show('asb-form', !moving && !!selected);
+      show('asb-move', moving && !!selected);
+      if (selected) {
+        $('asb-chosen').textContent = when(selected.mulai, selected.selesai);
+        $('asb-move-info').textContent = 'Jadwal baru: ' + when(selected.mulai, selected.selesai);
+      }
+    }
+
+    function openPicker(isMove) {
+      moving = isMove;
+      $('asb-picker-title').textContent = isMove ? 'Pilih hari baru' : '1. Pilih hari';
+      show('asb-picker', true);
+      show('asb-result', false);
+      show('asb-lookup', !isMove);
+      show('asb-back', isMove);
+      renderPicker();
+    }
+
+    async function loadSlots() {
+      if (!batch) return showNoBatch();
+      const data = await rpc('asesmen_publik_slot', { p_batch: batch });
+      if (!data.ok) return showNoBatch();
+      slots = data.slot;
+      openPicker(false);
+    }
+    function showNoBatch() {
+      slots = [];
+      show('asb-picker', false); show('asb-form', false); show('asb-result', false); show('asb-back', false);
+      show('asb-lookup', true);
+      message(batch ? ERRORS.BATCH_SALAH : 'Untuk booking baru, buka link lengkap yang dikirim tim ATC.', !batch);
+    }
+
+    function calendarUrl(b) {
+      const stamp = v => new Date(v).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+        action:'TEMPLATE',
+        text:'Asesmen Speaking ATC',
+        dates: stamp(b.mulai) + '/' + stamp(b.selesai),
+        details: 'Asesmen speaking 1-on-1, Alif Training Centre.\nKode booking: ' + b.kode,
+        location: b.lokasi || ''
+      });
+    }
+
+    function renderPlace(text) {
+      const el = $('asb-r-place');
+      el.textContent = '';
+      if (!text) { el.textContent = 'Akan diinformasikan tim ATC'; return; }
+      // hanya link http(s) yang dibuat bisa diklik; sisanya teks biasa
+      text.split(/(https?:\/\/[^\s]+)/g).forEach(part => {
+        if (/^https?:\/\//.test(part)) {
+          const a = document.createElement('a');
+          a.href = part; a.textContent = part; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          el.append(a);
+        } else el.append(part);
+      });
+    }
+
+    function showBooking(b, title) {
+      booking = b; moving = false; selected = null;
+      ['asb-picker','asb-form','asb-move','asb-lookup'].forEach(id => show(id, false));
+      show('asb-result', true); show('asb-back', true);
+      $('asb-result-title').textContent = title;
+      $('asb-code').textContent = b.kode;
+      $('asb-r-name').textContent = b.nama;
+      $('asb-r-when').textContent = when(b.mulai, b.selesai);
+      renderPlace(b.lokasi);
+      $('asb-r-status').textContent = b.ditutup_atc ? 'Perlu dijadwal ulang' : (STATUS[b.status] || b.status);
+      show('asb-actions', b.status === 'terjadwal');
+      show('asb-gcal', !b.ditutup_atc);
+      $('asb-gcal').href = calendarUrl(b);
+      show('asb-reschedule', b.bisa_ubah);
+      show('asb-cancel', b.bisa_ubah);
+      $('asb-deadline').textContent =
+        b.status !== 'terjadwal' ? '' :
+        b.ditutup_atc ? 'Mohon maaf, jadwal ini ditutup oleh ATC. Silakan pindah ke jam lain.' :
+        b.bisa_ubah ? `Pindah atau batal bisa sampai ${dayLong(b.batas_ubah)}, ${clock(b.batas_ubah)} WIB.` :
+        'Batas waktu pindah/batal sudah lewat. Hubungi tim ATC.';
+    }
+
+    async function lookup(kode, title = 'Jadwal kamu') {
+      const data = await rpc('asesmen_publik_cek', { p_kode: kode });
+      if (!data.ok) return message(ERRORS[data.error] || ERRORS.COBA_LAGI);
+      slots = data.slot;
+      showBooking(data.booking, title);
+    }
+
+    $('asb-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!selected) return;
+      run(async () => {
+        message('');
+        const data = await rpc('asesmen_publik_booking', {
+          p_batch: batch, p_slot_id: selected.id,
+          p_nama: $('asb-nama').value, p_wa: $('asb-wa').value, p_email: $('asb-email').value || null
+        });
+        if (data.ok) { showBooking(data.booking, 'Booking berhasil ✓'); $('asb-result').scrollIntoView(); return; }
+        if (data.error === 'SLOT_DIAMBIL' || data.error === 'SLOT_TIDAK_TERSEDIA') { selected = null; await loadSlots(); }
+        message(ERRORS[data.error] || ERRORS.COBA_LAGI);
+      });
+    });
+
+    $('asb-move-yes').addEventListener('click', () => run(async () => {
+      if (!selected || !booking) return;
+      message('');
+      const data = await rpc('asesmen_publik_pindah', { p_kode: booking.kode, p_slot_id: selected.id });
+      if (data.ok) { showBooking(data.booking, 'Jadwal berhasil dipindah ✓'); return; }
+      // gagal: jadwal lama tetap; muat ulang daftar
+      const fresh = await rpc('asesmen_publik_cek', { p_kode: booking.kode });
+      if (fresh.ok) {
+        booking = fresh.booking; slots = fresh.slot; selected = null;
+        if (booking.bisa_ubah) renderPicker(); else showBooking(booking, 'Jadwal kamu');
+      }
+      message((ERRORS[data.error] || ERRORS.COBA_LAGI) + ' Jadwal lama kamu tidak berubah.');
+    }));
+
+    $('asb-reschedule').addEventListener('click', () => run(async () => {
+      message('');
+      const data = await rpc('asesmen_publik_cek', { p_kode: booking.kode });
+      if (!data.ok) return message(ERRORS[data.error] || ERRORS.COBA_LAGI);
+      booking = data.booking; slots = data.slot; selectedDay = ''; selected = null;
+      if (booking.bisa_ubah) openPicker(true); else showBooking(booking, 'Jadwal kamu');
+    }));
+
+    $('asb-cancel').addEventListener('click', () => {
+      if (!confirm('Batalkan booking ini? Jam kamu akan bisa diambil peserta lain.')) return;
+      run(async () => {
+        message('');
+        const data = await rpc('asesmen_publik_batal', { p_kode: booking.kode });
+        if (data.ok) showBooking(data.booking, 'Booking dibatalkan');
+        else message(ERRORS[data.error] || ERRORS.COBA_LAGI);
+      });
+    });
+
+    $('asb-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(booking.kode); message('Kode disalin.', true); }
+      catch { message('Tekan lama pada kode untuk menyalinnya.', true); }
+    });
+    $('asb-lookup').addEventListener('submit', e => {
+      e.preventDefault();
+      const kode = $('asb-kode').value.trim();
+      if (kode) run(async () => { message(''); await lookup(kode); });
+    });
+    $('asb-back').addEventListener('click', () => run(async () => {
+      message('');
+      if (moving) return showBooking(booking, 'Jadwal kamu');
+      selectedDay = ''; selected = null;
+      await loadSlots();
+    }));
+
+    run(loadSlots);
+  </script>
+</div>
+<!-- /wp:html -->
