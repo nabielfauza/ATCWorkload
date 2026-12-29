@@ -113,6 +113,33 @@ h1{font-size:clamp(32px,7vw,46px)}
 .luar .rg{border:2px dashed var(--tinta);border-radius:10px}
 .aksi{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 
+/* halaman stok */
+.stok2{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.sk{border-radius:12px}
+.sk button{width:100%;min-height:68px;display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;text-align:left;border:2px solid var(--garis);border-radius:12px;background:#fff;padding:8px 14px 8px 12px}
+.sk button:hover{border-color:var(--tinta)}
+.sk .ik{width:36px;height:36px}
+.sk .a{font-weight:600;overflow-wrap:anywhere}
+.sk .cek{margin-left:0}
+.sk .n{text-align:right;color:var(--redup);font-size:14px;line-height:1.1}
+.sk .n b{display:block;font:700 28px/1 var(--judul);color:var(--tinta)}
+.sk.habis button{background:var(--dasar)}
+.sk.habis .n b{color:var(--bahaya);font-size:20px}
+.pilih{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+.pilih label{position:relative;min-height:48px;display:grid;place-content:center;text-align:center;border:2px solid var(--tinta);border-radius:10px;font-weight:600;cursor:pointer}
+.pilih input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.pilih label:has(:checked){background:var(--tinta);color:#fff}
+.pilih label:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:2px}
+.sisa{font-size:17px}
+.sisa b{font:700 24px/1 var(--judul)}
+.mutasi{list-style:none;margin:6px 0 0;padding:0}
+.mutasi li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;min-height:52px;border-top:1px solid var(--garis);padding:4px 0}
+.mutasi b{font:700 20px/1 var(--judul);text-align:right}
+.mutasi small{display:block;color:var(--redup);font-size:14px;overflow-wrap:anywhere}
+.mutasi button{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:0 6px;border-radius:8px}
+.mutasi .batal>b,.mutasi .batal .a{text-decoration:line-through;color:var(--redup)}
+.lembar h3{font-size:19px}
+
 /* halaman riwayat dan terhapus */
 .hal{padding-block:24px 32px;max-width:860px}
 .hal>.ket{color:var(--redup);margin:6px 0 16px}
@@ -272,6 +299,9 @@ html.berdialog #notif{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
 <symbol id="i-rumah" viewBox="0 0 24 24"><path class="w" d="M4 11h16v11H4z"/><path class="w" d="M1.500 11.500 12 2.500l10.500 9z"/><path d="M10 22v-6h4v6"/></symbol>
 <symbol id="i-kartu" viewBox="0 0 24 24"><path class="w" d="m2.500 7 9-4 6 13-9 4z"/><path class="w" d="M10 7h11.500v14.500H10z"/><path d="M13 11h5.500M13 14.500h5.500"/></symbol>
 <symbol id="i-balok" viewBox="0 0 24 24"><path class="w" d="M7.500 3h9v9h-9z"/><path class="w" d="M2.500 12.500H12V22H2.500z"/><path class="w" d="M12 12.500h9.500V22H12z"/></symbol>
+<symbol id="i-buku" viewBox="0 0 24 24"><path class="w" d="M4 4.500C4 3 5 2 6.500 2H20v16H6.500C5 18 4 19 4 20z"/><path d="M4 20c0 1.200 1 2 2.500 2H20v-4M8 2v16M11.500 6.500h5M11.500 10h5"/></symbol>
+<symbol id="i-tas" viewBox="0 0 24 24"><path d="M8 8V6c0-5 8-5 8 0v2"/><path class="w" d="M4 8h16l1 14H3z"/><path d="M8 11.500h0M16 11.500h0" stroke-width="2"/></symbol>
+<symbol id="i-paket" viewBox="0 0 24 24"><path class="w" d="M2.500 5h19v14.500h-19z"/><path d="m2.500 5 9.500 8 9.500-8"/></symbol>
 <symbol id="i-umum" viewBox="0 0 24 24"><path class="w" d="m12 2 9.500 5v10.500L12 22.500l-9.500-5V7z"/><path d="m2.500 7 9.500 5 9.500-5M12 12v10.500"/></symbol>
 <symbol id="i-cari" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7"/><path d="m16 16 5.500 5.500"/></symbol>
 <symbol id="i-gedung" viewBox="0 0 24 24"><path d="M2 8.500 12 2l10 6.500M4 8.500V22h16V8.500M4 15h16M9 8.500V15M14 15v7"/></symbol>
@@ -283,6 +313,7 @@ html.berdialog #notif{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
 <div id="app" hidden>
   <nav aria-label="Menu utama"><div class="isi">
     <a href="#" data-hal="gedung"><svg class="ik" aria-hidden="true"><use href="#i-gedung"/></svg>Gedung</a>
+    <a href="#stok" data-hal="stok"><svg class="ik" aria-hidden="true"><use href="#i-buku"/></svg>Stok</a>
     <a href="#riwayat" data-hal="riwayat"><svg class="ik" aria-hidden="true"><use href="#i-jam"/></svg>Riwayat</a>
     <a href="#terhapus" data-hal="terhapus"><svg class="ik" aria-hidden="true"><use href="#i-sampah"/></svg>Terhapus</a>
   </div></nav>
@@ -320,6 +351,36 @@ html.berdialog #notif{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
     </section>
   </main>
 
+  <main id="h-stok" hidden>
+    <div class="langit"><div class="isi">
+      <div class="kepala" style="margin-bottom:0;padding-bottom:22px">
+        <div>
+          <h1>Stok Atribut</h1>
+          <p class="ringkas">
+            <span><b id="s-jenis">0</b> jenis</span>
+            <span><b id="s-sisa">0</b> sisa semuanya</span>
+            <button class="t" id="s-habis" type="button" aria-pressed="false"><b id="s-habisn">0</b> habis</button>
+          </p>
+        </div>
+        <div class="cari" role="search">
+          <svg class="ik" aria-hidden="true"><use href="#i-cari"/></svg>
+          <label class="sr" for="sq">Cari di stok</label>
+          <input class="isian" id="sq" type="search" placeholder="Cari di stok" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="sq-x" aria-label="Kosongkan pencarian" hidden>×</button>
+        </div>
+      </div>
+    </div></div>
+    <div class="isi luar" style="padding-top:18px">
+      <p class="hampa" id="s-ket" role="status" hidden></p>
+      <ul class="stok2" id="stok2"></ul>
+      <div class="aksi" id="s-aksi">
+        <button class="t utama" type="button" id="s-tambah">Tambah barang stok</button>
+        <button class="t" type="button" id="s-csv">Ekspor sisa stok</button>
+        <button class="t" type="button" id="s-csv2">Ekspor keluar masuk</button>
+      </div>
+    </div>
+  </main>
+
   <main id="h-riwayat" class="isi hal" hidden>
     <h1>Riwayat</h1>
     <p class="ket">Perubahan terbaru ada di atas. Semua perubahan tercatat otomatis.</p>
@@ -330,10 +391,11 @@ html.berdialog #notif{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
 
   <main id="h-terhapus" class="isi hal" hidden>
     <h1>Terhapus</h1>
-    <p class="ket">Barang dan ruangan yang dihapus tetap tersimpan dan bisa dipulihkan.</p>
+    <p class="ket">Barang, ruangan, dan stok yang dihapus tetap tersimpan dan bisa dipulihkan.</p>
     <p class="hampa" id="hps-kosong">Belum ada yang dihapus.</p>
     <section id="hps-r"><h2>Ruangan</h2><ul class="baris"></ul></section>
     <section id="hps-b"><h2>Barang</h2><ul class="baris"></ul></section>
+    <section id="hps-s"><h2>Stok</h2><ul class="baris"></ul></section>
   </main>
 </div>
 
@@ -373,6 +435,38 @@ html.berdialog #notif{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
     <p class="salah" data-salah role="alert" hidden></p>
     <div class="kaki"><button class="t" type="button" data-batal>Batal</button><button class="t utama" type="submit">Simpan</button></div>
     <div class="pisah" data-hapus><button class="t bahaya" type="button">Hapus ruangan</button></div>
+  </form>
+  <form class="lembar" id="f-mutasi" role="dialog" aria-modal="true" aria-labelledby="fm-j" novalidate hidden>
+    <h2 id="fm-j" tabindex="-1"></h2>
+    <p class="sisa">Sisa sekarang <b id="fm-sisa"></b> <span id="fm-satuan"></span></p>
+    <p class="info" id="fm-cat" hidden></p>
+    <fieldset class="pilih"><legend class="sr">Jenis catatan</legend>
+      <label><input type="radio" name="jenis" value="keluar">Keluar</label>
+      <label><input type="radio" name="jenis" value="masuk">Masuk</label>
+      <label><input type="radio" name="jenis" value="hitung">Hitung ulang</label>
+    </fieldset>
+    <div><label class="f" for="fm-n" id="fm-nl"></label>
+      <div class="hitung" style="margin-top:4px"><button type="button" id="fm-min" aria-label="Kurangi">−</button><div class="angka nol"><input id="fm-n" name="jumlah" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="fm-jadi"></div><button type="button" id="fm-plus" aria-label="Tambah">+</button></div>
+      <p id="fm-jadi" role="status" style="margin-top:6px"></p></div>
+    <label class="f">Tanggal<input class="isian" name="tanggal" type="date" aria-describedby="fm-tk"><small id="fm-tk"></small></label>
+    <label class="f">Keterangan (boleh kosong)<input class="isian" name="keterangan" maxlength="200" autocomplete="off"></label>
+    <p class="salah" data-salah role="alert" hidden></p>
+    <div class="kaki"><button class="t" type="button" data-batal>Tutup</button><button class="t utama" type="submit">Simpan</button></div>
+    <div class="pisah"><h3>Catatan keluar masuk</h3><p id="fm-ket" style="margin-top:6px"></p><ul class="mutasi" id="fm-daftar"></ul></div>
+    <div class="pisah"><button class="t" type="button" id="fm-ubah">Ubah nama atau hapus</button></div>
+  </form>
+  <form class="lembar" id="f-stok" role="dialog" aria-modal="true" aria-labelledby="fs-j" novalidate hidden>
+    <h2 id="fs-j" tabindex="-1"></h2>
+    <p class="info" data-info hidden></p>
+    <label class="f">Nama barang<input class="isian" name="nama" maxlength="120" autocomplete="off"></label>
+    <div class="dua">
+      <label class="f" id="fs-awal">Stok awal<input class="isian" name="sisa" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+      <label class="f">Satuan<input class="isian" name="satuan" maxlength="30" list="satuan2" autocomplete="off"></label>
+    </div>
+    <label class="f">Catatan<textarea class="isian" name="catatan" maxlength="500" rows="3" placeholder='Awali dengan "Cek:" kalau masih perlu dicek'></textarea></label>
+    <p class="salah" data-salah role="alert" hidden></p>
+    <div class="kaki"><button class="t" type="button" data-batal>Batal</button><button class="t utama" type="submit">Simpan</button></div>
+    <div class="pisah" data-hapus><button class="t bahaya" type="button">Hapus dari stok</button></div>
   </form>
   <form class="lembar" id="f-tanya" role="alertdialog" aria-modal="true" aria-labelledby="ft-j" aria-describedby="ft-k" novalidate hidden>
     <h2 id="ft-j" tabindex="-1"></h2>
@@ -427,7 +521,7 @@ const uuid = () => crypto.randomUUID ? crypto.randomUUID()
 
 /* ------------------------------------------------------------ ikon per barang */
 const IKON = [
-  ["puzzle", /\bpuzzle/], ["remot", /^remot/], ["cctv", /cctv/], ["tv", /\btv\b|televisi|proyektor/], ["vas", /\bvas\b|bunga|tanaman|\bpot\b/],
+  ["buku", /\bmodul|\bbuku\b|maths?\b|english|hang out|passport/], ["tas", /\btas\b/], ["paket", /pol[iy]mailer|amplop/], ["puzzle", /\bpuzzle/], ["remot", /^remot/], ["cctv", /cctv/], ["tv", /\btv\b|televisi|proyektor/], ["vas", /\bvas\b|bunga|tanaman|\bpot\b/],
   ["keranjang", /keranjang/], ["box", /\b(box|kotak|kardus|dus|kontainer)\b/], ["poster", /poster|lukisan|pigura|foto|bingkai/],
   ["rak", /\b(rak|lemari|loker)\b/], ["sampah", /sampah/], ["kursi", /kursi|sofa|bangku/], ["sign", /akrilik|\bsign\b/], ["meja", /\bmeja\b(?<!lap meja)/],
   ["komputer", /komputer|laptop|monitor|\bpc\b/], ["printer", /printer|scanner/], ["wifi", /wi-?fi|router|modem/], ["p3k", /p3k|obat/],
@@ -436,10 +530,11 @@ const IKON = [
   ["gelas", /gelas|cangkir|mug/], ["piring", /piring|mangkuk|mangkok/], ["sendok", /sendok|garpu|pisau/], ["dispenser", /dispenser/], ["galon", /galon/],
   ["oven", /oven|microwave|kompor/], ["timbangan", /timbangan|balance/], ["baju", /rompi|kemeja|baju|kaos|seragam/], ["cermin", /cermin|kaca\b/],
   ["botol", /botol|sabun|handsoap|aroma/], ["colokan", /colokan|stop ?kontak|kabel|terminal/], ["spidol", /spidol|pulpen|pensil/],
-  ["penggaris", /penggaris|meteran/], ["alat", /tool|perkakas/], ["rumah", /miniatur/], ["kartu", /\bcards?\b|kartu|buku/],
+  ["penggaris", /penggaris|meteran/], ["alat", /tool|perkakas/], ["rumah", /miniatur/], ["kartu", /cards?\b|kartu/],
   ["balok", /block|balok/], ["papan", /papan|whiteboard/],
 ];
-const WARNA = [[/kuning/, "#ffd84d"], [/abu/, "#b4bac8"], [/co?klat/, "#b98554"], [/hijau/, "#6fc98a"], [/oren|oranye|jingga/, "#ff9d47"], [/merah/, "#ef6b57"], [/biru/, "#7eaaf5"], [/hitam/, "#4a5064"], [/pink|merah muda/, "#f7a8c4"], [/ungu/, "#b493ea"], [/putih/, "#ffffff"]];
+const WARNA = [[/kuning/, "#ffd84d"], [/abu/, "#b4bac8"], [/co?klat/, "#b98554"], [/hijau/, "#6fc98a"], [/oren|oranye|jingga/, "#ff9d47"], [/merah/, "#ef6b57"], [/biru/, "#7eaaf5"], [/hitam/, "#4a5064"], [/pink|merah muda/, "#f7a8c4"], [/ungu/, "#b493ea"], [/putih/, "#ffffff"],
+  [/rainbow math/, "#ffd84d"], [/ulti math/, "#7eaaf5"], [/rainbow english/, "#ff9d47"], [/hang out/, "#6fc98a"], [/modul/, "#9fd8e8"], [/passport/, "#b493ea"]];
 const BAWAAN = { vas: "#f7a8c4", kursi: "#7eaaf5", tv: "#8d97b8", komputer: "#8d97b8", keranjang: "#ffb866", sampah: "#a9b3c9", jam: "#ffffff", puzzle: "#8fd6b0", p3k: "#ffffff", rak: "#d9ab7a", meja: "#d9ab7a", box: "#e3bd8c", poster: "#ffe28a", lap: "#9fd8e8", ember: "#ff9d86", galon: "#a9dcf3", gelas: "#cdeefa", umum: "#dfe3ef", rumah: "#ffcf9e", baju: "#ffb866" };
 function ikonInfo(nama) {
   const s = nama.toLowerCase();
@@ -475,6 +570,7 @@ function alasan(e) {
   if (e?.code === "22003") return "Angkanya terlalu besar.";
   if (e?.code === "42501") return "Akses ditolak oleh database. Pastikan setup.sql sudah dijalankan.";
   if (e?.code === "42P01" || e?.code === "PGRST205" || e?.code === "PGRST202") return "Tabel belum ada di project Supabase ini. Jalankan setup.sql di SQL Editor.";
+  if (e?.hint === "stok_kurang" || e?.code === "22023") return `${e.message}.`;
   if (e?.code === "P0002" || e?.code === "PGRST116") return "Barang ini sudah dihapus orang lain.";
   if (/api key|jwt|unauthorized/i.test(m)) return "Key ditolak Supabase. Periksa lagi SUPABASE_KEY.";
   if (/abort|timeout|timed out/i.test(m)) return "Server terlalu lama merespons.";
@@ -527,7 +623,7 @@ function siapkanKoneksi() {
    server : baris terakhir yang diketahui dari database
    antre  : perubahan lokal yang belum selesai disimpan, ditumpuk di atas server
    Kalau gagal, perubahan tinggal dibuang dari antrean dan nilai lama muncul lagi. */
-const server = { inv_ruangan: new Map(), inv_barang: new Map() };
+const server = { inv_ruangan: new Map(), inv_barang: new Map(), inv_stok: new Map() };
 const antre = new Map();      // id -> [op]
 const terbang = new Map();    // id yang sedang dikirim -> baris baru yang datang selama itu
 let gagal = [];
@@ -578,8 +674,20 @@ function muat() {
     try {
       const [r, b] = await Promise.all([ambilSemua("inv_ruangan"), ambilSemua("inv_barang")]);
       r.forEach(x => terima("inv_ruangan", x)); b.forEach(x => terima("inv_barang", x));
+      await muatStok();
     } finally { sedangMuat = null; }
   })();
+}
+// Tabel stok dipasang lewat setup-stok.sql. Kalau belum ada, bagian lain tetap jalan.
+let stokSalah = "", stokSiap = false;
+async function muatStok() {
+  try {
+    (await ambilSemua("inv_stok")).forEach(x => terima("inv_stok", x));
+    stokSalah = ""; stokSiap = true;
+    if (kanal) sambungStok();
+  } catch (e) {
+    stokSalah = e?.code === "PGRST205" || e?.code === "42P01" ? "Tabel stok belum ada. Jalankan setup-stok.sql di Supabase SQL Editor, lalu muat ulang halaman ini." : `Stok gagal dimuat. ${alasan(e)}`;
+  }
 }
 const muatDiam = () => muat().then(gambar, () => {});
 
@@ -714,7 +822,7 @@ function gambar() {
   terjadwal = true;
   queueMicrotask(() => {
     terjadwal = false;
-    gambarGedung(); gambarPanel(); gambarTerhapus(); gambarRiwayat(); segarkanForm();
+    gambarGedung(); gambarPanel(); gambarStok(); gambarTerhapus(); gambarRiwayat(); segarkanForm();
     kilat.clear();
   });
 }
@@ -1028,13 +1136,14 @@ async function hapusRuang(id) {
 }
 // Saat formulir terbuka dan datanya diubah orang lain: isian yang belum disentuh ikut baru, yang sudah diketik dibiarkan.
 function segarkanForm() {
+  if (dialog?.segarkan) { dialog.segarkan(); return; }
   if (!dialog?.baris || !dialog.awal || dialog.form.querySelector("[type=submit]").disabled) return;
   const b = lihat(dialog.tabel, dialog.baris), info = dialog.form.querySelector("[data-info]");
   if (!b) return;
   let bentrok = false;
   for (const k of Object.keys(dialog.awal)) {
     const i = dialog.form.elements[k], baru = keIsian(b[k]);
-    if (baru === dialog.awal[k] || k === "jumlah") continue;
+    if (baru === dialog.awal[k] || k === "jumlah" || k === "sisa") continue;
     if (i.value === dialog.awal[k]) {
       if (i.tagName === "SELECT" && ![...i.options].some(o => o.value === baru)) continue;
       i.value = baru;
@@ -1044,6 +1153,133 @@ function segarkanForm() {
   if (dialog.tabel === "inv_barang") ketTanggal();
   if (bentrok) { info.textContent = "Orang lain baru saja mengubah data yang sama. Ketikanmu tetap ada; kalau disimpan, isianmu yang dipakai."; info.hidden = false; }
   if (b.dihapus) { info.textContent = "Data ini baru saja dihapus orang lain. Pulihkan dari halaman Terhapus kalau masih diperlukan."; info.hidden = false; }
+}
+
+/* --------------------------------------------------------------------- stok */
+const stok = id => lihat("inv_stok", id);
+const stokAktif = () => semua("inv_stok").filter(b => !b.dihapus).sort((a, b) => a.urutan - b.urutan || urut.compare(a.nama, b.nama));
+const hariIni = () => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date());
+let saringHabis = false;
+function gambarStok() {
+  if (tampilHal !== "stok") return;
+  const semuaStok = stokAktif(), habis = semuaStok.filter(b => !b.sisa);
+  teks($("s-jenis"), fAngka.format(semuaStok.length)); teks($("s-sisa"), fAngka.format(semuaStok.reduce((n, b) => n + b.sisa, 0))); teks($("s-habisn"), fAngka.format(habis.length));
+  $("s-habis").setAttribute("aria-pressed", saringHabis);
+  const kata = $("sq").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  $("sq-x").hidden = !$("sq").value;
+  const daftar = (saringHabis ? habis : semuaStok).filter(b => kata.every(k => b.nama.toLowerCase().includes(k)));
+  const ket = !stokSiap ? stokSalah || "Memuat stok…" : daftar.length ? "" : kata.length ? "Tidak ada stok yang cocok. Coba kata lain." : saringHabis ? "Tidak ada yang habis." : "Belum ada barang stok.";
+  teks($("s-ket"), ket); $("s-ket").hidden = !ket; $("s-aksi").hidden = !stokSiap;
+  sinkron($("stok2"), daftar, b => el("li", { class: "sk", onanimationend: e => e.currentTarget.classList.remove("kilat") },
+    el("button", { type: "button", onclick: () => formMutasi(b.id) }, ikon(b.nama),
+      el("span", {}, el("span", { class: "a" }), el("br"), el("span", { class: "cek", text: "Perlu dicek" })), el("span", { class: "n" }, el("b"), el("span")))),
+  (n, b) => {
+    aturIkon(n.querySelector("svg"), b.nama);
+    teks(n.querySelector(".a"), b.nama);
+    const c = perluCek({ jumlah: 0, catatan: b.catatan }); n.querySelector(".cek").hidden = n.querySelector("br").hidden = !c;
+    teks(n.querySelector(".n b"), b.sisa ? fAngka.format(b.sisa) : "Habis"); teks(n.querySelector(".n span"), b.sisa ? b.satuan : "");
+    n.classList.toggle("habis", !b.sisa);
+    kilatkan(n, b.id);
+  });
+}
+
+function formMutasi(id) {
+  const f = $("f-mutasi"), b = stok(id), i = f.elements;
+  let daftar = null, salah = "", versi = "", ke = 0;
+  const angka = () => /^\d{1,6}$/.test(i.jumlah.value.trim()) ? Number(i.jumlah.value) : null;
+  function hitung() {
+    const s = stok(id), n = angka(), j = i.jenis.value;
+    teks($("fm-j"), s.nama); teks($("fm-sisa"), fAngka.format(s.sisa)); teks($("fm-satuan"), s.satuan);
+    teks($("fm-cat"), s.catatan || ""); $("fm-cat").hidden = !s.catatan;
+    teks($("fm-nl"), { keluar: "Berapa yang keluar?", masuk: "Berapa yang masuk?", hitung: "Berapa hasil hitungan fisiknya?" }[j]);
+    const jadi = n == null ? null : j === "keluar" ? s.sisa - n : j === "masuk" ? s.sisa + n : n, beda = jadi - s.sisa;
+    teks($("fm-jadi"), n == null ? "Isi dengan angka." : jadi < 0 ? `Tidak cukup, sisanya hanya ${fAngka.format(s.sisa)}.` : `Sisa menjadi ${fAngka.format(jadi)}${j === "hitung" ? beda ? ` (selisih ${beda > 0 ? "+" : "−"}${Math.abs(beda)})` : " (cocok)" : ""}`);
+    $("fm-jadi").classList.toggle("salah", n != null && jadi < 0);
+    $("fm-min").disabled = !n || (n <= 1 && j !== "hitung");
+    teks($("fm-tk"), i.tanggal.value ? tgl(i.tanggal.value) : "Belum diisi");
+  }
+  function gambarDaftar() {
+    teks($("fm-ket"), salah || (daftar ? daftar.length ? "" : "Belum ada catatan." : "Memuat…")); $("fm-ket").hidden = !$("fm-ket").textContent;
+    sinkron($("fm-daftar"), daftar || [], m => el("li", {}, el("b"), el("div", {}, el("span", { class: "a" }), el("small")), el("button", { type: "button", text: "Batalkan", onclick: () => batalkan(m) })), (n, m) => {
+      teks(n.querySelector("b"), `${m.perubahan < 0 ? "−" : "+"}${fAngka.format(Math.abs(m.perubahan))}`);
+      teks(n.querySelector(".a"), { awal: "Stok awal", masuk: "Masuk", keluar: "Keluar", hitung: "Hitung ulang" }[m.jenis] + (m.dibatalkan ? " (dibatalkan)" : ""));
+      teks(n.querySelector("small"), [m.tanggal ? tgl(m.tanggal) : "tanggal tidak tercatat", m.keterangan].filter(Boolean).join(", "));
+      n.classList.toggle("batal", m.dibatalkan);
+      const t = n.querySelector("button"); t.hidden = m.dibatalkan || m.jenis === "awal"; t.setAttribute("aria-label", `Batalkan ${m.jenis} ${Math.abs(m.perubahan)}`);
+    });
+  }
+  async function muatDaftar() {
+    const saya = ++ke;
+    try {
+      const { data, error } = await sb.from("inv_stok_mutasi").select("*").eq("stok_id", id).order("tanggal", { ascending: false, nullsFirst: false }).order("no", { ascending: false }).limit(500);
+      if (error) throw error;
+      if (saya === ke) { daftar = data; salah = ""; }
+    } catch (e) { if (saya === ke) salah = `Catatan gagal dimuat. ${alasan(e)}`; }
+    if (dialog?.form === f && dialog.baris === id) gambarDaftar();
+  }
+  async function batalkan(m) {
+    const s = stok(id);
+    if (!await tanya("Batalkan catatan ini?", `${s.nama}: ${m.jenis} ${fAngka.format(Math.abs(m.perubahan))}, ${m.tanggal ? tgl(m.tanggal) : "tanggal tidak tercatat"}. Sisa ${fAngka.format(s.sisa)} menjadi ${fAngka.format(s.sisa - m.perubahan)}.`, "Batalkan catatan", { bahaya: true })) return;
+    batalMutasi(m.id, s.nama);
+  }
+  $("fm-daftar").replaceChildren();
+  bukaDialog(f, { baris: id, tabel: "inv_stok", idBaru: uuid(), kirim: () => simpanMutasi(id, angka()), hitung,
+    segarkan: () => { const s = stok(id); if (!s || s.dihapus) { tutupDialog(); return; } hitung(); if (versi !== s.updated_at) { versi = s.updated_at; muatDaftar(); } } });
+  dialog.awal = pasangIsian(f, { jenis: b.sisa ? "keluar" : "masuk", jumlah: 1, tanggal: hariIni(), keterangan: "" });
+  dialog.geser = d => { i.jumlah.value = Math.max(i.jenis.value === "hitung" ? 0 : 1, (angka() ?? 0) + d); hitung(); };
+  gambarDaftar(); dialog.segarkan(); $("fm-j").focus();
+}
+async function simpanMutasi(id, n) {
+  const d = dialog, i = d.form.elements, s = stok(id), jenis = i.jenis.value;
+  if (n == null || (!n && jenis !== "hitung")) { pesanForm("Jumlah harus angka bulat, minimal 1."); i.jumlah.focus(); return; }
+  if (jenis === "keluar" && n > s.sisa) { pesanForm(`Stok tidak cukup, sisanya hanya ${fAngka.format(s.sisa)}.`); i.jumlah.focus(); return; }
+  if (!i.tanggal.value) { pesanForm("Tanggal wajib diisi."); i.tanggal.focus(); return; }
+  const isi = { p_id: d.idBaru, p_stok_id: id, p_jenis: jenis, p_jumlah: n, p_tanggal: i.tanggal.value, p_keterangan: i.keterangan.value.trim() || null };
+  if (await kirimForm(d, () => rpcStok("inv_stok_catat", isi)))
+    beriTahu(`${s.nama}: ${jenis === "hitung" ? "hasil hitung" : jenis} ${fAngka.format(n)}, sisa ${fAngka.format(stok(id).sisa)}.`, "Urungkan", () => batalMutasi(d.idBaru, s.nama));
+}
+async function rpcStok(fungsi, isi) {
+  const { data, error } = await sb.rpc(fungsi, isi);
+  if (error) return { ok: false, error };
+  terima("inv_stok", data); pernahSimpan = true; gambar();
+  return { ok: true };
+}
+async function batalMutasi(idMutasi, nama) {
+  menyimpanForm++; gambarStatus();
+  let h; try { h = await rpcStok("inv_stok_batal", { p_id: idMutasi }); } catch (e) { h = { ok: false, error: e }; }
+  menyimpanForm--; gambarStatus();
+  // Aman diulang: membatalkan catatan yang sudah batal tidak mengubah apa-apa.
+  if (h.ok) beriTahu(`Catatan ${nama} dibatalkan.`); else beriTahu(`Gagal menyimpan. ${alasan(h.error)}`, "Coba lagi", () => batalMutasi(idMutasi, nama));
+}
+function formStok(id) {
+  const f = $("f-stok"), b = id ? stok(id) : null;
+  $("satuan2").replaceChildren(...["pcs", "set", "pak"].map(s => el("option", { value: s })));
+  $("fs-awal").hidden = !!b; f.querySelector("[data-hapus]").hidden = !b;
+  bukaDialog(f, { baris: id, tabel: "inv_stok", idBaru: uuid(), idAwal: uuid(), kirim: () => simpanStok(id) });
+  $("fs-j").textContent = b ? `Ubah ${b.nama}` : "Tambah barang stok";
+  dialog.awal = pasangIsian(f, { nama: b?.nama, sisa: b ? b.sisa : 0, satuan: b?.satuan ?? "pcs", catatan: b?.catatan });
+  (b ? $("fs-j") : f.elements.nama).focus();
+}
+async function simpanStok(id) {
+  const d = dialog, i = d.form.elements, v = k => i[k].value.trim();
+  if (!v("nama")) { pesanForm("Nama barang wajib diisi."); i.nama.focus(); return; }
+  if (!id && !/^\d{1,6}$/.test(v("sisa"))) { pesanForm("Stok awal harus angka bulat 0 atau lebih."); i.sisa.focus(); return; }
+  const x = { nama: v("nama"), satuan: v("satuan") || "pcs", catatan: v("catatan") || null };
+  if (id) {
+    for (const k of Object.keys(x)) if (i[k].value === d.awal[k]) delete x[k];
+    await kirimForm(d, () => ubah("inv_stok", id, x, { label: `stok ${stok(id).nama}`, diForm: true }));
+    return;
+  }
+  const urutan = Math.max(0, ...semua("inv_stok").map(b => b.urutan)) + 1, awal = Number(v("sisa"));
+  if (await kirimForm(d, async () => {
+    const h = await tambahBaris("inv_stok", { id: d.idBaru, ...x, urutan });
+    return h.ok && awal ? rpcStok("inv_stok_catat", { p_id: d.idAwal, p_stok_id: d.idBaru, p_jenis: "awal", p_jumlah: awal }) : h;
+  })) beriTahu(`${x.nama} ditambahkan ke stok.`);
+}
+async function hapusStok(id) {
+  const b = stok(id), label = `stok ${b.nama}`;
+  if (!await tanya(`Hapus ${b.nama} dari stok?`, `Sisanya ${fAngka.format(b.sisa)} ${b.satuan}. Barang dan catatannya bisa dipulihkan dari halaman Terhapus.`, "Hapus", { bahaya: true })) return;
+  if ((await ubah("inv_stok", id, { dihapus: true }, { label })).ok) beriTahu(`${b.nama} dihapus dari stok.`, "Urungkan", () => ubah("inv_stok", id, { dihapus: false }, { label }));
 }
 
 /* ------------------------------------------------------------------ riwayat */
@@ -1068,22 +1304,26 @@ async function muatRiwayat(lama) {
   riwMuat = false; gambarRiwayat();
   if (riwLagi) { riwLagi = false; muatRiwayat(); }
 }
-const NAMA_KOLOM = { nama: "nama", jumlah: "jumlah", satuan: "satuan", tanggal: "tanggal", catatan: "catatan", ruangan_id: "ruangan", lantai: "lantai", urutan: "urutan", dihapus: "status" };
-const nilaiTeks = (k, v) => k === "jumlah" ? jml(v) : k === "tanggal" ? tgl(v) : k === "lantai" ? namaLantai(v) : k === "ruangan_id" ? (ruang(v)?.nama ?? "ruangan tidak dikenal")
+const NAMA_KOLOM = { nama: "nama", jumlah: "jumlah", sisa: "sisa", satuan: "satuan", tanggal: "tanggal", catatan: "catatan", ruangan_id: "ruangan", lantai: "lantai", urutan: "urutan", dihapus: "status" };
+const nilaiTeks = (k, v) => k === "jumlah" || k === "sisa" ? jml(v) : k === "tanggal" ? tgl(v) : k === "lantai" ? namaLantai(v) : k === "ruangan_id" ? (ruang(v)?.nama ?? "ruangan tidak dikenal")
   : k === "dihapus" ? (v ? "terhapus" : "aktif") : v == null || v === "" ? "kosong" : k === "urutan" ? String(v) : `"${v}"`;
 function bacaRiwayat(r) {
   const a = r.data_lama, b = r.data_baru, brg = r.tabel === "inv_barang";
-  const apa = brg ? `${(a || b).nama} di ${ruang((a || b).ruangan_id)?.nama ?? "ruangan tidak dikenal"}` : `Ruangan ${(a || b).nama}`;
+  const apa = brg ? `${(a || b).nama} di ${ruang((a || b).ruangan_id)?.nama ?? "ruangan tidak dikenal"}` : `${r.tabel === "inv_stok" ? "Stok" : "Ruangan"} ${(a || b).nama}`;
+  if (!a && r.tabel === "inv_stok") return { teks: `${apa} ditambahkan` };
   if (!a) return { teks: brg ? `${apa} ditambahkan, jumlah ${jml(b.jumlah)}${b.jumlah == null ? "" : ` ${b.satuan}`}` : `${apa} ditambahkan, ${namaLantai(b.lantai).replace(/^b/, "lantai b")}` };
   const beda = Object.keys(NAMA_KOLOM).filter(k => k in b && !sama(a[k], b[k]));
   if (!beda.length) return null;
-  const bagian = beda.map(k => k === "jumlah" ? `${jml(a[k])} menjadi ${jml(b[k])}`
+  const bagian = beda.map(k => k === "jumlah" || k === "sisa" ? `${jml(a[k])} menjadi ${jml(b[k])}`
     : k === "dihapus" ? (b[k] ? "dihapus" : "dipulihkan")
     : k === "lantai" ? `lantai ${a[k] ?? "belum ditentukan"} menjadi ${b[k] ?? "belum ditentukan"}`
     : k === "ruangan_id" ? `dipindahkan ke ${nilaiTeks(k, b[k])}`
     : `${NAMA_KOLOM[k]} ${nilaiTeks(k, a[k])} menjadi ${nilaiTeks(k, b[k])}`);
   const sambung = beda.length === 1 && (beda[0] === "dihapus" || beda[0] === "ruangan_id") ? " " : ": ";
-  return { teks: apa + sambung + bagian.join("; "), apa, beda, lama: Object.fromEntries(beda.map(k => [k, a[k] ?? null])), baru: b };
+  // Sisa stok dikembalikan lewat "Batalkan" di catatan keluar masuk, bukan dari sini.
+  const bisa = beda.filter(k => k !== "sisa");
+  if (!bisa.length) return { teks: apa + sambung + bagian.join("; ") };
+  return { teks: apa + sambung + bagian.join("; "), apa, beda: bisa, lama: Object.fromEntries(bisa.map(k => [k, a[k] ?? null])), baru: b };
 }
 function gambarRiwayat() {
   if (tampilHal !== "riwayat") return;
@@ -1121,12 +1361,14 @@ async function kembalikan(d) {
 function gambarTerhapus() {
   if (tampilHal !== "terhapus") return;
   const baru = (a, b) => cap(b) - cap(a);
-  const rs = semua("inv_ruangan").filter(r => r.dihapus).sort(baru), bs = semua("inv_barang").filter(b => b.dihapus).sort(baru);
-  $("hps-kosong").hidden = rs.length + bs.length > 0; $("hps-r").hidden = !rs.length; $("hps-b").hidden = !bs.length;
+  const rs = semua("inv_ruangan").filter(r => r.dihapus).sort(baru), bs = semua("inv_barang").filter(b => b.dihapus).sort(baru), ss = semua("inv_stok").filter(b => b.dihapus).sort(baru);
+  $("hps-kosong").hidden = rs.length + bs.length + ss.length > 0; $("hps-s").hidden = !ss.length; $("hps-r").hidden = !rs.length; $("hps-b").hidden = !bs.length;
   const baris = aksi => d => el("li", {}, el("div", {}, el("span"), el("small")), el("button", { type: "button", class: "t", text: "Pulihkan", onclick: () => aksi(d.id) }));
   const isi = (n, nama, ket) => { teks(n.querySelector("span"), nama); teks(n.querySelector("small"), ket); n.lastChild.setAttribute("aria-label", `Pulihkan ${nama}`); };
   sinkron($("hps-r").lastElementChild, rs, baris(id => ubah("inv_ruangan", id, { dihapus: false }, { label: `ruangan ${ruang(id).nama}` })),
     (n, r) => { const j = semua("inv_barang").filter(b => b.ruangan_id === r.id && !b.dihapus).length; isi(n, r.nama, `${j} jenis barang di dalamnya. Terakhir diubah ${waktu(r.updated_at)}`); });
+  sinkron($("hps-s").lastElementChild, ss, baris(id => ubah("inv_stok", id, { dihapus: false }, { label: `stok ${stok(id).nama}` })),
+    (n, b) => isi(n, b.nama, `Sisa ${fAngka.format(b.sisa)} ${b.satuan}. Terakhir diubah ${waktu(b.updated_at)}`));
   sinkron($("hps-b").lastElementChild, bs, baris(pulihkanBarang),
     (n, b) => { const r = ruang(b.ruangan_id); isi(n, b.nama, `${r?.nama ?? "?"}${r?.dihapus ? " (ruangannya juga terhapus)" : ""}, ${jml(b.jumlah)}${b.jumlah == null ? "" : ` ${b.satuan}`}. Terakhir diubah ${waktu(b.updated_at)}`); });
 }
@@ -1141,29 +1383,45 @@ async function pulihkanBarang(id) {
 }
 
 /* --------------------------------------------------------------------- CSV */
-function eksporCsv() {
+function unduhCsv(nama, baris) {
   // Teks yang diawali = + - @ diberi tanda ' supaya tidak dijalankan sebagai rumus oleh Excel.
   const sel = v => { let s = v == null ? "" : String(v); if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const url = URL.createObjectURL(new Blob(["\ufeff" + baris.map(b => b.map(sel).join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: `${nama}-${hariIni()}.csv` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function eksporCsv() {
   const baris = [["Ruangan", "Lantai", "Barang", "Jumlah", "Satuan", "Tanggal", "Catatan"]], bs = barangAktif();
   for (const r of ruangAktif()) {
     const isi = bs.filter(b => b.ruangan_id === r.id).sort(urutBarang), l = r.lantai ?? "Belum ditentukan";
     if (!isi.length) baris.push([r.nama, l, "", "", "", "", ""]);
     for (const b of isi) baris.push([r.nama, l, b.nama, b.jumlah ?? "Belum dihitung", b.satuan, b.tanggal ? tgl(b.tanggal) : "", b.catatan]);
   }
-  const url = URL.createObjectURL(new Blob(["\ufeff" + baris.map(b => b.map(sel).join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
-  const a = el("a", { href: url, download: `inventaris-${new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(new Date())}.csv` });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  unduhCsv("inventaris", baris);
   beriTahu(`${bs.length} barang diekspor.`);
+}
+function eksporStok() {
+  const ss = stokAktif();
+  unduhCsv("stok", [["Barang", "Sisa", "Satuan", "Catatan"], ...ss.map(b => [b.nama, b.sisa, b.satuan, b.catatan])]);
+  beriTahu(`${ss.length} barang stok diekspor.`);
+}
+async function eksporMutasi() {
+  try {
+    const ms = (await ambilSemua("inv_stok_mutasi")).filter(m => stok(m.stok_id) && !stok(m.stok_id).dihapus).sort((a, b) => a.no - b.no);
+    unduhCsv("stok-keluar-masuk", [["Tanggal", "Barang", "Jenis", "Perubahan", "Keterangan", "Dibatalkan"],
+      ...ms.map(m => [m.tanggal ? tgl(m.tanggal) : "", stok(m.stok_id).nama, m.jenis, m.perubahan, m.keterangan, m.dibatalkan ? "ya" : ""])]);
+    beriTahu(`${ms.length} catatan diekspor.`);
+  } catch (e) { beriTahu(`Ekspor gagal. ${alasan(e)}`, "Coba lagi", eksporMutasi); }
 }
 
 /* ---------------------------------------------------------------- navigasi */
 function arahkan() {
   const h = location.hash.slice(1), id = h.startsWith("ruang=") ? h.slice(6) : null;
-  const hal = h === "riwayat" || h === "terhapus" ? h : "gedung", pindah = hal !== tampilHal;
+  const hal = ["stok", "riwayat", "terhapus"].includes(h) ? h : "gedung", pindah = hal !== tampilHal;
   tampilHal = hal;
   if (dialog) tutupDialog();
   if (!id) dariGedung = false;
-  for (const x of ["gedung", "riwayat", "terhapus"]) $("h-" + x).hidden = x !== hal;
+  for (const x of ["gedung", "stok", "riwayat", "terhapus"]) $("h-" + x).hidden = x !== hal;
   document.querySelectorAll("nav a").forEach(a => a.dataset.hal === hal ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   tampilPanel(id);
   if (pindah) scrollTo(0, 0);
@@ -1172,7 +1430,8 @@ function arahkan() {
 }
 
 /* ---------------------------------------------------------------- realtime */
-let kanal = null, tersambung = true, jamRiw = 0, jamJemput = 0;
+let kanal = null, kanalStok = null, jamRiw = 0, jamJemput = 0;
+const putus = new Set();
 function perubahanLuar(tabel, p) {
   terima(tabel, p.new, true); gambar();
   if (tampilHal === "riwayat") { clearTimeout(jamRiw); jamRiw = setTimeout(() => muatRiwayat(), 400); }
@@ -1182,14 +1441,22 @@ function sambungLangsung() {
   kanal = sb.channel("inventaris")
     .on("postgres_changes", { event: "*", schema: "public", table: "inv_ruangan" }, p => perubahanLuar("inv_ruangan", p))
     .on("postgres_changes", { event: "*", schema: "public", table: "inv_barang" }, p => perubahanLuar("inv_barang", p))
-    .subscribe(s => {
-      const ok = s === "SUBSCRIBED";
-      if (ok) muatDiam();          // tangkap perubahan yang terlewat selama belum tersambung
-      if (tersambung && !ok) beriTahu("Sambungan langsung terputus. Data tetap diperbarui tiap 20 detik.");
-      tersambung = ok;
-      clearInterval(jamJemput);
-      if (!ok) jamJemput = setInterval(() => document.hidden || muatDiam(), 20000);
-    });
+    .subscribe(s => statusKanal("utama", s));
+  if (stokSiap) sambungStok();
+}
+function sambungStok() {
+  kanalStok ??= sb.channel("inventaris-stok")
+    .on("postgres_changes", { event: "*", schema: "public", table: "inv_stok" }, p => perubahanLuar("inv_stok", p))
+    .subscribe(s => statusKanal("stok", s));
+}
+function statusKanal(nama, s) {
+  if (s === "SUBSCRIBED") { putus.delete(nama); muatDiam(); }   // tangkap perubahan yang terlewat selama belum tersambung
+  else {
+    if (!putus.size) beriTahu("Sambungan langsung terputus. Data tetap diperbarui tiap 20 detik.");
+    putus.add(nama);
+  }
+  clearInterval(jamJemput);
+  if (putus.size) jamJemput = setInterval(() => document.hidden || muatDiam(), 20000);
 }
 
 /* ------------------------------------------------------------------- mulai */
@@ -1207,6 +1474,18 @@ async function mulai() {
 $("q").addEventListener("input", gambar);
 $("q-x").addEventListener("click", () => { $("q").value = ""; $("q").focus(); gambar(); });
 $("r-cek").addEventListener("click", () => { saringCek = !saringCek; gambar(); });
+$("sq").addEventListener("input", gambar);
+$("sq-x").addEventListener("click", () => { $("sq").value = ""; $("sq").focus(); gambar(); });
+$("s-habis").addEventListener("click", () => { saringHabis = !saringHabis; gambar(); });
+$("s-tambah").addEventListener("click", () => formStok());
+$("s-csv").addEventListener("click", eksporStok);
+$("s-csv2").addEventListener("click", eksporMutasi);
+$("f-mutasi").addEventListener("input", () => dialog?.hitung?.());
+$("fm-n").addEventListener("focus", e => e.target.select());
+$("fm-min").addEventListener("click", () => dialog.geser(-1));
+$("fm-plus").addEventListener("click", () => dialog.geser(1));
+$("fm-ubah").addEventListener("click", () => formStok(dialog.baris));
+$("f-stok").querySelector("[data-hapus] button").addEventListener("click", () => hapusStok(dialog.baris));
 $("b-ruang").addEventListener("click", () => formRuang());
 $("b-csv").addEventListener("click", eksporCsv);
 $("p-x").addEventListener("click", tutupRuang);
