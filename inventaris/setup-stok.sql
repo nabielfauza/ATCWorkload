@@ -344,24 +344,22 @@ begin
 end $$;
 
 -- ------------------------------------- 7. Stok dari WorkOS (disalin 29 Des 2026)
--- Id dibuat tetap, jadi tidak masuk dua kali walau file ini dijalankan ulang.
+-- Hanya lokasi HLC. Id dibuat tetap, jadi tidak masuk dua kali walau file ini dijalankan ulang.
 
 insert into public.inv_stok (id, nama, sisa, urutan) values
   ('565f0400-5a6e-5389-b480-00a3fbdf7b2d', 'Polymailer Fluenzy (HLC)', 800, 44),
-  ('e9bc8611-9258-5dca-a7e8-193f65cc4a27', 'Polymailer Fluenzy (Jombang)', 98, 45),
-  ('2d05b78b-4073-54c4-bc55-70c65cd223f8', 'Polymailer Fluenzy (HLC Lantai 2)', 100, 46)
+  ('2d05b78b-4073-54c4-bc55-70c65cd223f8', 'Polymailer Fluenzy (HLC Lantai 2)', 100, 45)
 on conflict (id) do nothing;
 
 insert into public.inv_stok_mutasi (id, stok_id, jenis, perubahan, tanggal, keterangan) values
   ('4aa2f408-1ecc-5118-8658-d840c3379911', '565f0400-5a6e-5389-b480-00a3fbdf7b2d', 'awal', 800, '2026-12-16', 'Dari stok WorkOS unit Fluenzy'),
-  ('974417f5-798a-576d-8228-f21594d5952e', 'e9bc8611-9258-5dca-a7e8-193f65cc4a27', 'awal', 98, '2026-12-16', 'Dari stok WorkOS unit Fluenzy'),
   ('b0b3af37-8e86-5fd7-a301-9725e00c3f82', '2d05b78b-4073-54c4-bc55-70c65cd223f8', 'awal', 100, '2026-12-16', 'Dari stok WorkOS unit Fluenzy')
 on conflict (id) do nothing;
 
 commit;
 
 -- ------------------------------------------------------- 8. Pemeriksaan
--- Setelah pemasangan pertama hasilnya harus: 46, 1400, 12, 120, 0.
+-- Setelah pemasangan pertama hasilnya harus: 45, 1302, 12, 119, 0.
 select
   (select count(*) from public.inv_stok)                as barang,
   (select sum(sisa) from public.inv_stok)               as total_sisa,
